@@ -16,43 +16,77 @@ exports.sendOTP = async (req, res) => {
 
     const { mobile } = req.body;
 
-    if (!mobile || !/^[0-9]{10}$/.test(mobile)) {
+    // Normalize mobile number
+    const cleanMobile = String(mobile || "").replace(/\D/g, "");
+
+    // Support both 10-digit and 91-prefixed Indian numbers
+    const nationalMobile =
+      cleanMobile.length === 12 && cleanMobile.startsWith("91")
+        ? cleanMobile.slice(2)
+        : cleanMobile;
+
+    // Validate mobile number
+    if (!/^[6-9]\d{9}$/.test(nationalMobile)) {
       return res.status(400).json({
         success: false,
         message: "Invalid mobile number",
       });
     }
 
+    const finalMobile = nationalMobile;
+    const mobileWithCountryCode = `+91${finalMobile}`;
+
+    // Generate OTP
     const otp = generateOTP();
+    console.log("================================");
+    console.log("YOUR TEST OTP:", otp);
+    console.log("MOBILE NUMBER:", finalMobile);
+    console.log("================================");
+    // Remove previous OTP
+    await OTP.deleteMany({ mobile: finalMobile });
 
-    await OTP.deleteMany({ mobile });
-
+    // Save OTP in MongoDB
     await OTP.create({
-      mobile,
+      mobile: finalMobile,
       otp,
       expiresAt: new Date(Date.now() + 3 * 60 * 1000),
     });
 
     console.log("OTP SAVED IN DB");
 
-    // SEND SMS HERE
+    // Send OTP using Twilio
     const message = await client.messages.create({
       body: `Your Delight App OTP is: ${otp}`,
       from: process.env.TWILIO_PHONE,
-      to: `+91${mobile}`,
+      to: mobileWithCountryCode,
     });
 
     console.log("SMS SENT SID:", message.sid);
 
-    res.status(200).json({
+    // return res.status(200).json({
+    //   success: true,
+    //   message: "OTP sent successfully",
+    // });
+    return res.status(200).json({
       success: true,
       message: "OTP sent successfully",
+      otp: otp
     });
+
   } catch (error) {
-    console.error("Twilio Error:", error);
-    res.status(500).json({
+    console.error("========== SEND OTP ERROR ==========");
+    console.error("Error message:", error.message);
+    console.error("Error code:", error.code);
+    console.error("Twilio status:", error.status);
+    console.error("Twilio details:", error.moreInfo);
+    console.error("====================================");
+
+    return res.status(500).json({
       success: false,
       message: "Failed to send OTP",
+      error: error.message,
+      code: error.code || null,
+      debugMarker: "SEND_OTP_V2"
     });
   }
 };
@@ -61,16 +95,23 @@ exports.verifyOTP = async (req, res) => {
   try {
     const { mobile, otp } = req.body;
 
-    if (!mobile || !otp) {
+    const cleanMobile = String(mobile || "").replace(/\D/g, "");
+
+    const finalMobile =
+      cleanMobile.length === 12 && cleanMobile.startsWith("91")
+        ? cleanMobile.slice(2)
+        : cleanMobile;
+
+    if (!/^[6-9]\d{9}$/.test(finalMobile) || !otp) {
       return res.status(400).json({
         success: false,
-        message: "Mobile and OTP are required",
+        message: "Valid mobile number and OTP are required",
       });
     }
 
-    const record = await OTP.findOne({ mobile});
+    const record = await OTP.findOne({ mobile: finalMobile });
 
-    if (!record || record.otp !== otp) {
+    if (!record || record.otp !== String(otp)) {
       return res.status(400).json({
         success: false,
         message: "Invalid OTP",
@@ -84,44 +125,43 @@ exports.verifyOTP = async (req, res) => {
       });
     }
 
-    let user = await User.findOne({ mobile });
+    let user = await User.findOne({ mobile: finalMobile });
+
     if (!user) {
       user = await User.create({
         name: "New User",
-        email: `${mobile}@example.com`,
-        mobile,
+        email: `${finalMobile}@example.com`,
+        mobile: finalMobile,
         role: "user",
       });
     }
 
-    // Remove OTP after successful verification
-    await OTP.deleteMany({ mobile });
+    await OTP.deleteMany({ mobile: finalMobile });
 
-    // res.status(200).json({
-    // success: true,
-    // message: "Login Successful",
-    // });
-    // Generate JWT Token
     const token = jwt.sign(
-      { id: user._id, role: user.role, mobile: user.mobile },
-
-      // { mobile }, // data to store inside token
-      process.env.JWT_SECRET, // secret key
-      { expiresIn: "7d" }, // valid for 7 days
+      {
+        id: user._id,
+        role: user.role,
+        mobile: user.mobile,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
     );
 
-    // Send token in response
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Login Successful",
-      token: token,
+      token,
       role: user.role,
     });
+
   } catch (error) {
-    console.error("Verify OTP Error:", error.message);
-    res.status(500).json({
+    console.error("VERIFY OTP ERROR:", error);
+
+    return res.status(500).json({
       success: false,
       message: "Failed to verify OTP",
+      error: error.message,
     });
   }
 };
@@ -162,42 +202,44 @@ exports.registerWithEmail = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Register Error:", error); // 👈 IMPORTANT
-    res.status(500).json({
-      message: "Server error",
-      error: error.message,
+    console.error("SEND OTP ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to send OTP",
+      error: error.message
     });
   }
 };
 
-exports.loginWithEmail = async (req, res) =>{
-  try{
-    const {email, password} = req.body;
+exports.loginWithEmail = async (req, res) => {
+  try {
+    const { email, password } = req.body;
 
-    const user = await User.findOne({email});
+    const user = await User.findOne({ email });
 
-    if(!user){
+    if (!user) {
       return res.status(400).json({ message: "User not found" });
     }
 
-    const  isMatch= await bcrypt.compare(password, user.password)
+    const isMatch = await bcrypt.compare(password, user.password)
 
-    if(!isMatch){
+    if (!isMatch) {
       return res.status(400).json({ message: "Invalid password" });
     }
     const token = jwt.sign(
-      {id: user._id, role: user.role},
+      { id: user._id, role: user.role },
       process.env.JWT_SECRET,
-      {expiresIn: "7d"}
+      { expiresIn: "7d" }
     );
 
     res.json({
       token,
-      role:  user.role,
+      role: user.role,
       email: user.email,
     });
-  }catch {
-    res.status(500).json({message: "Server error"});
+  } catch {
+    res.status(500).json({ message: "Server error" });
   }
 };
 
