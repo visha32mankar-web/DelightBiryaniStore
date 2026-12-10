@@ -11,31 +11,32 @@ const userSchema = new mongoose.Schema({
     unique: true,
     lowercase: true,
     trim: true,
-    sparse: true, 
+    sparse: true,
   },
   mobile: {
-  type: String,
-  unique: true,
-  sparse: true, 
-},
+    type: String,
+    unique: true,
+    sparse: true,
+    default: undefined
+  },
   otp: String,
   otpExpire: Date,
 
-    password: {
-      type: String,
-    },
+  password: {
+    type: String,
+  },
   role: {
     type: String,
     enum: ["user", "admin"],
     default: "user",
   },
-},{ timestamps: true });
+}, { timestamps: true });
 
-userSchema.pre("save",async function(next){
-  if(!this.isModified("password") || !this.password){
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password") || !this.password) {
     return;
   }
-  this.password =  await bcrypt.hash(this.password,10);
+  this.password = await bcrypt.hash(this.password, 10);
 });
 
 module.exports = mongoose.model("User", userSchema);
