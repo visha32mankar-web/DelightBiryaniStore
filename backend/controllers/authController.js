@@ -63,10 +63,6 @@ exports.sendOTP = async (req, res) => {
 
     console.log("SMS SENT SID:", message.sid);
 
-    // return res.status(200).json({
-    //   success: true,
-    //   message: "OTP sent successfully",
-    // });
     return res.status(200).json({
       success: true,
       message: "OTP sent successfully",

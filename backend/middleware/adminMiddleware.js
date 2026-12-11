@@ -1,22 +1,22 @@
 
-const adminMiddleware = (req, res) => {
+const adminMiddleware = (req, res, next) => {
     try{
-        if(!req.user){
+        if(!req.user) {
             return res.status(401).json({
-                sucess : false,
+                success : false,
                 message : "Authenticaton required"
             });
         }
         if(req.user.role !== "admin"){
             return res.status(403).json({
-                sucess : false,
+                success : false,
                 message : "Access denied. Admin only!!!"
             });
         }
         next();
     }catch(error){
         return res.status(500).json({
-            sucess : false,
+            success : false,
             message : "Admin authentication failed"
         });
     }

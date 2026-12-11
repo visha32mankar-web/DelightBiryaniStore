@@ -11,6 +11,10 @@ const createAdmin = async () => {
         await mongoose.connect(process.env.MONGO_URI);
 
         console.log("MongoDB Connected");
+        console.log("Database:", mongoose.connection.name);
+        console.log("Collection:", User.collection.name);
+        console.log("MongoDB Host:", mongoose.connection.host);
+        // console.log("Connected Database:", mongoose.connection.name);
 
         let admin = await User.findOne({
             email: process.env.ADMIN_EMAIL
@@ -22,6 +26,12 @@ const createAdmin = async () => {
             admin.role = "admin";
 
             await admin.save();
+
+            const checkAdmin = await User.findOne({
+                email: process.env.ADMIN_EMAIL
+            });
+
+            console.log("Admin found in database:", checkAdmin);
 
             console.log("Existing admin password updated successfully!");
         } else {
