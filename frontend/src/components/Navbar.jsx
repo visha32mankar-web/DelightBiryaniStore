@@ -52,6 +52,13 @@ const Navbar = () => {
     const [locationText, setLocationText] = useState("");
     const [openLogin, setOpenLogin] = useState(false);
 
+    const [showLocationModal, setShowLocationModal] = useState(false);
+    const [locationSearch, setLocationSearch] = useState("");
+
+    const [locationSuggestions, setLocationSuggestions] = useState([]);
+    const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+    const [selectedLocation, setSelectedLocation] = useState(null);
+
     const [isLoggedIn, setIsLoggedIn] = useState(
         Boolean(localStorage.getItem("token"))
     );
@@ -63,9 +70,24 @@ const Navbar = () => {
 
     const accountRef = useRef(null);
 
-    // ---------------------------------------
+    //location Search Debounce and request cancellation
+    const searchTimerRef = useRef(null);
+    const searchControllerRef = useRef(null);
+
+    // CLEANUP LOCATION SEARCH WHEN NAVBAR UNMOUNTS
+    useEffect(() => {
+        return () => {
+            if (searchTimerRef.current) {
+                clearTimeout(searchTimerRef.current);
+            }
+            if (searchControllerRef.current) {
+                searchControllerRef.current.abort();
+            }
+        }
+
+    }, []);
+
     // SEARCH PLACEHOLDER ANIMATION
-    // ---------------------------------------
 
     useEffect(() => {
         if (searchText) return;
@@ -79,9 +101,7 @@ const Navbar = () => {
         return () => clearInterval(interval);
     }, [searchText]);
 
-    // ---------------------------------------
     // LOAD SAVED LOCATION
-    // ---------------------------------------
 
     useEffect(() => {
         const savedLocation = localStorage.getItem("userLocation");
@@ -91,9 +111,7 @@ const Navbar = () => {
         }
     }, []);
 
-    // ---------------------------------------
-    // CHECK LOGIN STATUS
-    // ---------------------------------------
+    // CHECK LOGIN STATUS-
 
     useEffect(() => {
         const checkLoginStatus = () => {
@@ -107,9 +125,7 @@ const Navbar = () => {
         };
     }, []);
 
-    // ---------------------------------------
     // CLOSE ACCOUNT DROPDOWN ON OUTSIDE CLICK
-    // ---------------------------------------
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -128,20 +144,102 @@ const Navbar = () => {
         };
     }, []);
 
-    // ---------------------------------------
     // LOCATION INPUT CHANGE
-    // ---------------------------------------
 
-    const handleLocationChange = (e) => {
-        const value = e.target.value;
+    // const handleLocationChange = (e) => {
+    //     const value = e.target.value;
 
-        setLocationText(value);
-        localStorage.setItem("userLocation", value);
+    //     setLocationText(value);
+    //     localStorage.setItem("userLocation", value);
+    // };
+
+    // OPEN LOCATION POPUP
+    const handleOpenLocation = () => {
+        setLocationSearch(locationText);
+        setShowLocationModal(true);
+    }
+
+    //save selected location
+    const handleSaveLocation = () => {
+        if (!selectedLocation) {
+            alert("Please select a location from the suggestions.");
+            return;
+        }
+
+        const selectedAddress = selectedLocation.display_name;
+
+        setLocationText(selectedAddress);
+        localStorage.setItem("userLocation", selectedAddress);
+
+        setShowLocationModal(false);
+        setLocationSuggestions([]);
+        setSelectedLocation(null);
     };
 
-    // ---------------------------------------
+    // LIVE LOCATION SEARCH WITH DEBOUNCE AND CANCELLATION
+    const searchLocations = (value) => {
+        setLocationSearch(value);
+        setSelectedLocation(null);
+
+        // Cancel previous timer
+        if (searchTimerRef.current) {
+            clearTimeout(searchTimerRef.current);
+        }
+
+        // Cancel previous API request
+        if (searchControllerRef.current) {
+            searchControllerRef.current.abort();
+            searchControllerRef.current = null;
+        }
+
+        // Require at least 3 characters
+        if (value.trim().length < 3) {
+            setLocationSuggestions([]);
+            setLoadingSuggestions(false);
+            return;
+        }
+
+        setLoadingSuggestions(true);
+
+        // Wait 400ms after typing stops
+        searchTimerRef.current = setTimeout(async () => {
+            const controller = new AbortController();
+            searchControllerRef.current = controller;
+
+            try {
+                const response = await fetch(
+                    `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(value)}&countrycodes=in&addressdetails=1&limit=5`,
+                    {
+                        signal: controller.signal,
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Unable to fetch location suggestions");
+                }
+
+                const data = await response.json();
+
+                if (!controller.signal.aborted) {
+                    setLocationSuggestions(data);
+                }
+
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    console.error("Location Search Error:", error);
+                    setLocationSuggestions([]);
+                }
+
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoadingSuggestions(false);
+                    searchControllerRef.current = null;
+                }
+            }
+        }, 400);
+    };
+
     // GET CURRENT LOCATION
-    // ---------------------------------------
 
     const getLocation = () => {
         if (!navigator.geolocation) {
@@ -178,8 +276,12 @@ const Navbar = () => {
                         "Unknown Location";
 
                     setLocationText(city);
+                    setLocationSearch(city);
+
 
                     localStorage.setItem("userLocation", city);
+
+                    setShowLocationModal(false);
                 } catch (error) {
                     console.error("Location Error:", error);
 
@@ -229,9 +331,7 @@ const Navbar = () => {
         );
     };
 
-    // ---------------------------------------
     // LOGOUT FUNCTION
-    // ---------------------------------------
 
     const handleLogout = () => {
         localStorage.removeItem("token");
@@ -246,9 +346,7 @@ const Navbar = () => {
         alert("You have logged out successfully.");
     };
 
-    // ---------------------------------------
     // LOGIN SUCCESS
-    // ---------------------------------------
 
     const handleLoginSuccess = () => {
         setIsLoggedIn(Boolean(localStorage.getItem("token")));
@@ -257,18 +355,14 @@ const Navbar = () => {
         setOpen(false);
     };
 
-    // ---------------------------------------
     // OPEN LOGIN MODAL
-    // ---------------------------------------
 
     const handleOpenLogin = () => {
         setOpenLogin(true);
         setOpen(false);
     };
 
-    // ---------------------------------------
     // CLOSE MOBILE MENU WHEN LINK CLICKED
-    // ---------------------------------------
 
     const handleNavigation = () => {
         setOpen(false);
@@ -307,31 +401,23 @@ const Navbar = () => {
 
                         {/* LOCATION */}
 
-                        <div className="hidden xl:flex items-center h-[44px] w-[300px] border border-gray-300 rounded-lg px-3 bg-white shadow-sm">
-
+                        <button
+                            type="button"
+                            onClick={handleOpenLocation}
+                            className="hidden xl:flex items-center h-[44px] w-[300px] border border-gray-300 rounded-lg px-3 bg-white shadow-sm text-left hover:border-[#930035] transition"
+                        >
                             <FaMapMarkerAlt className="text-[#930035] text-sm mr-2 shrink-0" />
 
-                            <input
-                                type="text"
-                                value={locationText}
-                                onChange={handleLocationChange}
-                                placeholder="Your location..."
-                                className="flex-1 min-w-0 outline-none text-sm bg-transparent"
-                            />
+                            <span className="flex-1 min-w-0 truncate text-sm text-gray-600">
+                                {locationText || "Your location..."}
+                            </span>
 
-                            <div className="h-4 w-px bg-gray-300 mx-2" />
+                            <span className="h-4 w-px bg-gray-300 mx-2" />
 
-                            <button
-                                type="button"
-                                onClick={getLocation}
-                                disabled={loadingLocation}
-                                className="text-xs text-[#930035] font-medium hover:text-black transition whitespace-nowrap disabled:opacity-50"
-                            >
-                                {loadingLocation
-                                    ? "Detecting..."
-                                    : "Detect"}
-                            </button>
-                        </div>
+                            <span className="text-xs text-[#930035] font-medium">
+                                Change
+                            </span>
+                        </button>
                     </div>
 
                     {/* CENTER SECTION - SEARCH */}
@@ -540,31 +626,18 @@ const Navbar = () => {
 
                             {/* MOBILE LOCATION */}
 
-                            <div className="xl:hidden flex flex-col gap-2">
-
-                                <div className="flex items-center border border-gray-300 rounded-lg px-3 h-11">
-
-                                    <FaMapMarkerAlt className="text-[#930035] mr-2" />
-
-                                    <input
-                                        type="text"
-                                        value={locationText}
-                                        onChange={handleLocationChange}
-                                        placeholder="Enter your location"
-                                        className="flex-1 outline-none text-sm bg-transparent"
-                                    />
-
-                                </div>
+                            <div className="xl:hidden">
 
                                 <button
                                     type="button"
-                                    onClick={getLocation}
-                                    disabled={loadingLocation}
-                                    className="text-left text-sm font-medium text-[#930035] disabled:opacity-50"
+                                    onClick={handleOpenLocation}
+                                    className="w-full flex items-center gap-2 border border-gray-300 rounded-lg px-3 h-11 text-left"
                                 >
-                                    {loadingLocation
-                                        ? "Detecting location..."
-                                        : "Detect my current location"}
+                                    <FaMapMarkerAlt className="text-[#930035]" />
+
+                                    <span className="text-sm text-gray-600 truncate">
+                                        {locationText || "Select delivery location"}
+                                    </span>
                                 </button>
 
                             </div>
@@ -663,6 +736,123 @@ const Navbar = () => {
                 )}
 
             </nav>
+
+            {/* LOCATION MODAL */}
+
+            {showLocationModal && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4">
+
+                    <div className="relative w-full max-w-[600px] bg-white rounded-xl shadow-2xl p-6">
+
+                        {/* CLOSE BUTTON */}
+
+                        <button
+                            type="button"
+                            onClick={() => setShowLocationModal(false)}
+                            className="absolute top-3 right-4 text-2xl text-gray-500"
+                        >
+                            &times;
+                        </button>
+
+                        {/* TITLE */}
+
+                        <h2 className="text-xl font-semibold text-gray-700 mb-6">
+                            Welcome to{" "}
+                            <span className="text-[#930035]">
+                                Delight Biryani
+                            </span>
+                        </h2>
+
+                        {/* DESCRIPTION */}
+
+                        <div className="flex items-center gap-4 mb-7">
+                            <FaMapMarkerAlt className="text-4xl text-[#930035]" />
+
+                            <p className="text-gray-600 text-sm md:text-base">
+                                Please provide your delivery location to see
+                                products available near you.
+                            </p>
+                        </div>
+
+                        {/* LOCATION OPTIONS */}
+
+                        <div className="flex flex-col sm:flex-row items-center gap-3">
+
+                            <button
+                                type="button"
+                                onClick={getLocation}
+                                disabled={loadingLocation}
+                                className="w-full sm:w-auto bg-[#930035] text-white px-5 py-3 rounded-lg text-sm font-medium disabled:opacity-50"
+                            >
+                                {loadingLocation ? "Detecting..." : "Detect my location"}
+                            </button>
+
+                            <span className="text-gray-400 text-sm">OR</span>
+
+                            <div className="relative w-full flex-1">
+
+                                <input
+                                    type="text"
+                                    value={locationSearch}
+                                    onChange={(e) => searchLocations(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                            e.preventDefault();
+
+                                            if (locationSuggestions.length > 0) {
+                                                const firstLocation = locationSuggestions[0];
+
+                                                setSelectedLocation(firstLocation);
+                                                setLocationSearch(firstLocation.display_name);
+                                                setLocationSuggestions([]);
+                                            }
+                                        }
+                                    }}
+                                    placeholder="Search delivery location"
+                                    className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-[#930035]"
+                                />
+
+                                {loadingSuggestions && (
+                                    <p className="text-sm text-gray-500 mt-2">
+                                        Searching locations...
+                                    </p>
+                                )}
+
+                                {locationSuggestions.length > 0 && (
+                                    <div className="absolute top-full left-0 w-full mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
+                                        {locationSuggestions.map((location) => (
+                                            <button
+                                                key={location.place_id}
+                                                type="button"
+                                                onClick={() => {
+                                                    setSelectedLocation(location);
+                                                    setLocationSearch(location.display_name);
+                                                    setLocationSuggestions([]);
+                                                }}
+                                                className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 border-b border-gray-100"
+                                            >
+                                                <FaMapMarkerAlt className="inline mr-2 text-[#930035]" />
+                                                {location.display_name}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+
+                            </div>
+                        </div>
+                        {/* CONFIRM LOCATION */}
+
+                        <button
+                            type="button"
+                            onClick={handleSaveLocation}
+                            className="mt-5 w-full bg-[#930035] text-white py-3 rounded-lg font-medium"
+                        >
+                            Confirm Location
+                        </button>
+
+                    </div>
+                </div>
+            )}
 
             {/* LOGIN MODAL */}
 

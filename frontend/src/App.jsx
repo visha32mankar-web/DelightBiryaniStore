@@ -31,7 +31,7 @@ const App = () => {
           <Route path="/menu"       element={<Menu />} />
           <Route path="/feedback"   element={<Feedback />} />
           <Route path="/contactus"  element={<ContactUs />} />
-          <Route path="unsubscribe" element={<Unsubscribe />} />
+          <Route path="/unsubscribe" element={<Unsubscribe />} />
         </Routes>
       </main>
 
