@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import logo from "../assets/images/logo.png";
 import LoginModal from "./LoginModal";
+import { getFoods } from "../services/foodService";
 
 import {
     FaCalendarAlt,
@@ -66,6 +67,9 @@ const Navbar = () => {
     const [openAccount, setOpenAccount] = useState(false);
     const [loadingLocation, setLoadingLocation] = useState(false);
     const [searchText, setSearchText] = useState("");
+    const [foodSuggestions, setFoodSuggestions] = useState([]);
+    const [showFoodSuggestions, setShowFoodSuggestions] = useState(false);
+    const [loadingFoods, setLoadingFoods] = useState(false);
     const [index, setIndex] = useState(0);
 
     const accountRef = useRef(null);
@@ -110,6 +114,45 @@ const Navbar = () => {
             setLocationText(savedLocation);
         }
     }, []);
+
+    //food search 
+    useEffect(() => {
+        const fetchFoodSuggestions = async () => {
+            try {
+                setLoadingFoods(true);
+
+                const data = await getFoods();
+
+                // Support either an array response or { foods: [...] }
+                const foods = Array.isArray(data)
+                    ? data
+                    : Array.isArray(data?.foods)
+                        ? data.foods
+                        : [];
+
+                setFoodSuggestions(foods);
+            } catch (error) {
+                console.error("Food suggestions error:", error);
+                setFoodSuggestions([]);
+            } finally {
+                setLoadingFoods(false);
+            }
+        };
+
+        fetchFoodSuggestions();
+    }, []);
+
+    // FILTER FOOD SUGGESTIONS
+    const filteredFoodSuggestions = foodSuggestions
+        .filter((food) => {
+            return (
+                food.isAvailable !== false &&
+                food.name?.toLowerCase().includes(
+                    searchText.trim().toLowerCase()
+                )
+            );
+        })
+        .slice(0, 6);
 
     // CHECK LOGIN STATUS-
 
@@ -422,24 +465,22 @@ const Navbar = () => {
 
                     {/* CENTER SECTION - SEARCH */}
 
-                    <div className="hidden sm:flex relative items-center h-[48px] flex-1 max-w-[500px] min-w-[150px] rounded-xl px-2 focus-within:ring-2 focus-within:ring-[#930035] transition">
-
-                        <div className="relative flex items-center w-full h-[44px] border border-gray-300 rounded-lg px-3 transition">
-
+                    <div className="hidden sm:flex relative items-center h-[48px] flex-1 max-w-[500px] min-w-[150px] rounded-xl px-2">
+                        <div className="relative flex items-center w-full h-[44px] border border-gray-300 rounded-lg px-3">
                             <FaSearch className="text-gray-400 text-sm mr-2 shrink-0" />
 
                             <input
                                 type="text"
                                 value={searchText}
-                                onChange={(e) =>
-                                    setSearchText(e.target.value)
-                                }
+                                onChange={(e) => {
+                                    setSearchText(e.target.value);
+                                    setShowFoodSuggestions(true);
+                                }}
+                                onFocus={() => setShowFoodSuggestions(true)}
                                 placeholder=""
                                 aria-label="Search food items"
                                 className="flex-1 min-w-0 outline-none text-sm bg-transparent"
                             />
-
-                            {/* ANIMATED PLACEHOLDER */}
 
                             {!searchText && (
                                 <span
@@ -450,6 +491,50 @@ const Navbar = () => {
                                 </span>
                             )}
                         </div>
+
+                        {/* FOOD SUGGESTIONS DROPDOWN - DESKTOP */}
+                        {showFoodSuggestions && searchText.trim() && (
+                            <div className="absolute top-full left-2 right-2 mt-2 bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden max-h-80 overflow-y-auto">
+                                {loadingFoods ? (
+                                    <p className="p-4 text-sm text-gray-500">
+                                        Loading food items...
+                                    </p>
+                                ) : filteredFoodSuggestions.length > 0 ? (
+                                    filteredFoodSuggestions.map((food) => (
+                                        <button
+                                            key={food._id}
+                                            type="button"
+                                            onClick={() => {
+                                                setSearchText(food.name);
+                                                setShowFoodSuggestions(false);
+                                            }}
+                                            className="w-full flex items-center gap-3 p-3 text-left hover:bg-gray-100"
+                                        >
+                                            <img
+                                                src={food.image}
+                                                alt={food.name}
+                                                className="w-12 h-12 rounded-lg object-cover"
+                                            />
+                                            <div className="flex-1 min-w-0">
+                                                <p className="text-sm font-semibold truncate">
+                                                    {food.name}
+                                                </p>
+                                                <p className="text-xs text-gray-500">
+                                                    {food.category}
+                                                </p>
+                                            </div>
+                                            <span className="text-sm font-semibold text-[#930035]">
+                                                ₹{food.price}
+                                            </span>
+                                        </button>
+                                    ))
+                                ) : (
+                                    <p className="p-4 text-sm text-gray-500">
+                                        No food items found.
+                                    </p>
+                                )}
+                            </div>
+                        )}
                     </div>
 
                     {/* RIGHT SECTION - DESKTOP NAVIGATION */}
@@ -608,20 +693,67 @@ const Navbar = () => {
 
                             {/* MOBILE SEARCH */}
 
-                            <div className="sm:hidden flex items-center border border-gray-300 rounded-lg px-3 h-11">
+                            <div className="sm:hidden relative">
+                                <div className="flex items-center border border-gray-300 rounded-lg px-3 h-11">
+                                    <FaSearch className="text-gray-400 mr-2" />
+                                    <input
+                                        type="text"
+                                        value={searchText}
+                                        onChange={(e) => {
+                                            setSearchText(e.target.value);
+                                            setShowFoodSuggestions(true);
+                                        }}
+                                        onFocus={() => setShowFoodSuggestions(true)}
+                                        placeholder={`Search ${searchItems[index]}`}
+                                        aria-label="Search food items"
+                                        className="flex-1 outline-none text-sm bg-transparent"
+                                    />
+                                </div>
 
-                                <FaSearch className="text-gray-400 mr-2" />
-
-                                <input
-                                    type="text"
-                                    value={searchText}
-                                    onChange={(e) =>
-                                        setSearchText(e.target.value)
-                                    }
-                                    placeholder={`Search ${searchItems[index]}`}
-                                    className="flex-1 outline-none text-sm bg-transparent"
-                                />
-
+                                {/* FOOD SUGGESTIONS DROPDOWN - MOBILE */}
+                                {showFoodSuggestions && searchText.trim() && (
+                                    <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden max-h-80 overflow-y-auto">
+                                        {loadingFoods ? (
+                                            <p className="p-4 text-sm text-gray-500">
+                                                Loading food items...
+                                            </p>
+                                        ) : filteredFoodSuggestions.length > 0 ? (
+                                            filteredFoodSuggestions.map((food) => (
+                                                <button
+                                                    key={food._id}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setSearchText(food.name);
+                                                        setShowFoodSuggestions(false);
+                                                        setOpen(false);
+                                                    }}
+                                                    className="w-full flex items-center gap-3 p-3 text-left hover:bg-gray-100"
+                                                >
+                                                    <img
+                                                        src={food.image}
+                                                        alt={food.name}
+                                                        className="w-12 h-12 rounded-lg object-cover"
+                                                    />
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="text-sm font-semibold truncate">
+                                                            {food.name}
+                                                        </p>
+                                                        <p className="text-xs text-gray-500">
+                                                            {food.category}
+                                                        </p>
+                                                    </div>
+                                                    <span className="text-sm font-semibold text-[#930035]">
+                                                        ₹{food.price}
+                                                    </span>
+                                                </button>
+                                            ))
+                                        ) : (
+                                            <p className="p-4 text-sm text-gray-500">
+                                                No food items found.
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
                             </div>
 
                             {/* MOBILE LOCATION */}
