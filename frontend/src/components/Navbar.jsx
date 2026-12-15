@@ -15,6 +15,7 @@ import {
     FaMapMarkerAlt,
     FaUserCircle,
     FaSearch,
+    FaHeart,
     FaWallet,
 } from "react-icons/fa";
 
@@ -659,8 +660,19 @@ const Navbar = () => {
 
                     </div>
 
-                    {/* WALLET ICON */}
+                    {/* WISHLIST ICON */}
 
+                    <Link
+                        to="/wishlist"
+                        onClick={handleNavigation}
+                        aria-label="Wishlist"
+                        className="hidden md:flex m-1 p-2 rounded-full text-red-500 hover:bg-red-50 hover:scale-110 transition duration-200"
+                    >
+                        <FaHeart size={25} />
+                    </Link>
+
+
+                    {/* WALLET ICON */}
                     <button
                         type="button"
                         aria-label="Wallet"

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 
 /* COMPONENTS */
 import Carousel from "../../components/Carousel";
+import PromoBanners from "../../components/PromoBanners";
 
 /* ICONS */
 import vegIcon from "../../assets/images/veg.png";
@@ -63,6 +64,10 @@ const Home = ({ slides }) => {
       {/* CAROUSEL */}
       <Carousel slides={slides} />
 
+      <section>
+        <PromoBanners />
+      </section>
+
       {/* DISHES */}
       <section className="w-full px-6 md:px-8 py-14">
         {/* HEADER + FILTER */}
@@ -74,22 +79,20 @@ const Home = ({ slides }) => {
           <div className="flex gap-3 mt-4 sm:mt-0">
             <button
               onClick={() => setFilter("all")}
-              className={`px-4 py-2 border transition ${
-                filter === "all"
+              className={`px-4 py-2 border transition ${filter === "all"
                   ? "bg-[var(--color-secondary)] text-white"
                   : "bg-white text-gray-700"
-              }`}
+                }`}
             >
               All
             </button>
 
             <button
               onClick={() => setFilter("veg")}
-              className={`flex items-center gap-2 px-4 py-2 border transition ${
-                filter === "veg"
+              className={`flex items-center gap-2 px-4 py-2 border transition ${filter === "veg"
                   ? "bg-[var(--color-secondary)] text-white"
                   : "bg-white text-gray-700"
-              }`}
+                }`}
             >
               <img src={vegIcon} alt="Veg" className="w-4 h-4" />
               Veg
@@ -97,11 +100,10 @@ const Home = ({ slides }) => {
 
             <button
               onClick={() => setFilter("nonveg")}
-              className={`flex items-center gap-2 px-4 py-2 border transition ${
-                filter === "nonveg"
+              className={`flex items-center gap-2 px-4 py-2 border transition ${filter === "nonveg"
                   ? "bg-[var(--color-secondary)] text-white"
                   : "bg-white text-gray-700"
-              }`}
+                }`}
             >
               <img src={nonVegIcon} alt="Non-Veg" className="w-4 h-4" />
               Non-Veg
@@ -147,7 +149,10 @@ const Home = ({ slides }) => {
             </div>
           ))}
         </div>
+
       </section>
+
+
     </>
   );
 };

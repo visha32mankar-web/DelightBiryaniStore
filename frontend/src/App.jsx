@@ -11,6 +11,7 @@ import Feedback from "./pages/common/Feedback";
 import ContactUs from "./pages/common/ContactUs";
 import Menu from "./pages/common/Menu";
 import Unsubscribe from "./pages/common/Unsubscribe";
+import ChatBot from "./components/ChatBot";
 
 const App = () => {
   const slides = [
@@ -23,7 +24,7 @@ const App = () => {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       <OfferPopup />
-
+      <ChatBot />
       <main className="flex-grow bg-gray-100">
         <Routes>
           <Route path="/"           element={<Home slides={slides} />} />
