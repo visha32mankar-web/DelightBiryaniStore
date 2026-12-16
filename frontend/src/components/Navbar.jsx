@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import logo from "../assets/images/logo.png";
 import LoginModal from "./LoginModal";
 import { getFoods } from "../services/foodService";
 
@@ -433,11 +432,10 @@ const Navbar = () => {
                             className="flex items-center gap-2 shrink-0"
                         >
                             <img
-                                src={logo}
+                                src="/images/logo.png"
                                 alt="Delight Biryani Logo"
-                                className="h-12 w-10 object-contain"
+                                className="w-16 h-16 object-contain"
                             />
-
                             <span className="text-lg md:text-xl font-semibold italic text-gray-800 whitespace-nowrap">
                                 Delight Biryani
                             </span>

@@ -1,5 +1,5 @@
 import React from "react";
-import logo from "../assets/images/logo.png";
+// import logo from "/images/biryani-logo.png";
 import { Link } from "react-router-dom";
 
 const Footer = () => {
@@ -18,7 +18,7 @@ const Footer = () => {
         <div>
           <div className="flex items-center gap-3">
             <img
-              src={logo}
+              src="/images/logo.png"
               alt="Delight Biryani Logo"
               className="h-16 w-14 object-contain"
             />
@@ -134,6 +134,7 @@ const Footer = () => {
                 alt="Android App"
                 className="h-12 hover:scale-105 transition"
               />
+              {/* <img src={logo} alt="Logo" /> */}
             </a>
 
             <a

@@ -1,8 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
-import logo from "../assets/images/logo.png";
-
 import {
   sendOTP,
   verifyOTP,
@@ -328,7 +326,7 @@ const LoginModal = ({ isOpen, onClose, onLoginSuccess }) => {
         <div className="flex flex-col items-center mb-6">
 
           <img
-            src={logo}
+            src="/images/logo.png"
             alt="Delight Biryani Logo"
             className="h-20 w-auto object-contain mb-2"
           />

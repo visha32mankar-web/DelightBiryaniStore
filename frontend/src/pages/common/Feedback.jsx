@@ -1,6 +1,6 @@
 import React from "react";
-import feedback1 from "../../assets/images/DiscountOffer.jpg";
-import feedback2 from "../../assets/images/DiscountOffer.jpg";
+import feedback1 from "../../assets/images/DiscountOffer.png";
+import feedback2 from "../../assets/images/DiscountOffer.png";
 
 const Feedback = () => {
   return (
