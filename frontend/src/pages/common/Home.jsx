@@ -13,8 +13,8 @@ import gimg1 from "../../assets/images/gimg1.png";
 import gimg11 from "../../assets/images/gimg11.png";
 import gimg6 from "../../assets/images/gimg6.png";
 
-/* PUBLIC IMAGE */
-const biryaniLogo = "/images/biryani-logo.png";
+/* PUBLIC IMAGE D:\MERN\frontend\public\images\menu\muttonbiryani.png */
+// const muttonBiryani = "/images/menu/muttonbiryani.png";
 
 const Home = ({ slides = [] }) => {
   const [filter, setFilter] = useState("all");
@@ -34,7 +34,7 @@ const Home = ({ slides = [] }) => {
       name: "Mutton Biryani",
       desc: "Slow-cooked mutton with aromatic rice",
       price: 349,
-      image: biryaniLogo,
+      img: "/images/menu/muttonbiryani.png",
       type: "nonveg",
     },
     {
@@ -86,11 +86,10 @@ const Home = ({ slides = [] }) => {
             {/* ALL */}
             <button
               onClick={() => setFilter("all")}
-              className={`px-4 py-2 border transition ${
-                filter === "all"
+              className={`px-4 py-2 border transition ${filter === "all"
                   ? "bg-[var(--color-secondary)] text-white"
                   : "bg-white text-gray-700"
-              }`}
+                }`}
             >
               All
             </button>
@@ -98,11 +97,10 @@ const Home = ({ slides = [] }) => {
             {/* VEG */}
             <button
               onClick={() => setFilter("veg")}
-              className={`flex items-center gap-2 px-4 py-2 border transition ${
-                filter === "veg"
+              className={`flex items-center gap-2 px-4 py-2 border transition ${filter === "veg"
                   ? "bg-[var(--color-secondary)] text-white"
                   : "bg-white text-gray-700"
-              }`}
+                }`}
             >
               <img
                 src={vegIcon}
@@ -115,11 +113,10 @@ const Home = ({ slides = [] }) => {
             {/* NON VEG */}
             <button
               onClick={() => setFilter("nonveg")}
-              className={`flex items-center gap-2 px-4 py-2 border transition ${
-                filter === "nonveg"
+              className={`flex items-center gap-2 px-4 py-2 border transition ${filter === "nonveg"
                   ? "bg-[var(--color-secondary)] text-white"
                   : "bg-white text-gray-700"
-              }`}
+                }`}
             >
               <img
                 src={nonVegIcon}
