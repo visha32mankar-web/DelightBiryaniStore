@@ -14,23 +14,48 @@ import {
   FaMapMarkerAlt,
 } from "react-icons/fa";
 
+// ================= OPTION BUTTON COMPONENT =================
+
+const OptionButton = ({ name, value, emoji, selected, onSelect }) => {
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(name, value)}
+      aria-pressed={selected}
+      className={`px-3 py-2 rounded-lg border text-sm font-medium
+        flex items-center justify-center gap-2 transition-all duration-300
+        ${selected
+          ? "border-[#990033] bg-pink-50 text-[#990033] shadow-sm"
+          : "border-gray-200 bg-white text-gray-700 hover:border-[#990033] hover:bg-pink-50"
+        }`}
+    >
+      {emoji && <span>{emoji}</span>}
+      {value}
+      {selected && <FaCheckCircle />}
+    </button>
+  );
+};
+
+
+// ================= MAIN FEEDBACK COMPONENT =================
+
 const Feedback = () => {
 
+  // INITIAL FORM DATA
   const initialData = {
     overallExperience: 0,
     tasteQuality: "",
-    spiceLevel: "",
-    websiteEase: "",
     deliveryOnTime: "",
-    serviceSatisfaction: "",
-    recommend: "",
     comments: "",
   };
 
+  // STATES
   const [formData, setFormData] = useState(initialData);
   const [hoverRating, setHoverRating] = useState(0);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [activeReview, setActiveReview] = useState(0);
 
+  // STAR RATINGS
   const ratings = [
     { value: 1, label: "Poor" },
     { value: 2, label: "Average" },
@@ -47,37 +72,15 @@ const Feedback = () => {
     }));
   };
 
-  // OPTION BUTTON
-  const OptionButton = ({ name, value, emoji, selected }) => (
-    <button
-      type="button"
-      onClick={() => updateField(name, value)}
-      aria-pressed={selected}
-      className={`px-4 py-2.5 rounded-full border text-sm font-medium
-      flex items-center gap-2 transition-all duration-300
-      ${selected
-          ? "border-[#990033] bg-pink-50 text-[#990033] shadow-md scale-105"
-          : "border-gray-200 bg-white text-gray-700 hover:border-[#990033] hover:bg-pink-50"
-        }`}
-    >
-      {emoji && <span>{emoji}</span>}
-      {value}
-      {selected && <FaCheckCircle />}
-    </button>
-  );
-
-  // SUBMIT UI ONLY
+  // SUBMIT FEEDBACK
   const handleSubmit = (e) => {
     e.preventDefault();
 
     const requiredFields = [
       "overallExperience",
       "tasteQuality",
-      "spiceLevel",
-      "websiteEase",
       "deliveryOnTime",
-      "serviceSatisfaction",
-      "recommend",
+      "wouldOrderAgain",
     ];
 
     const incomplete = requiredFields.some(
@@ -85,7 +88,7 @@ const Feedback = () => {
     );
 
     if (incomplete) {
-      alert("Please complete all feedback questions.");
+      alert("Please complete all required feedback questions.");
       return;
     }
 
@@ -94,6 +97,8 @@ const Feedback = () => {
     setHoverRating(0);
   };
 
+
+  // CUSTOMER REVIEWS
   const customerReviews = [
     {
       name: "Priya Sharma",
@@ -133,24 +138,29 @@ const Feedback = () => {
     },
   ];
 
-  const [activeReview, setActiveReview] = useState(0);
-
+  // NEXT REVIEW
   const nextReview = () => {
-    setActiveReview((prev) => (prev + 1) % customerReviews.length);
-  };
-
-  const previousReview = () => {
     setActiveReview(
-      (prev) => (prev - 1 + customerReviews.length) % customerReviews.length
+      (prev) => (prev + 1) % customerReviews.length
     );
   };
+
+  // PREVIOUS REVIEW
+  const previousReview = () => {
+    setActiveReview(
+      (prev) =>
+        (prev - 1 + customerReviews.length) % customerReviews.length
+    );
+  };
+
+
   return (
-    <section className="bg-[#fffaf5] min-h-screen pb-14">
+    <section className="bg-[#fffaf5] min-h-screen pb-12">
 
       {/* ================= HERO SECTION ================= */}
 
       <div
-        className="relative min-h-[220px] md:min-h-[260px]
+        className="relative min-h-[200px] md:min-h-[240px]
         flex items-center justify-center text-white"
         style={{
           backgroundImage: `linear-gradient(90deg, rgba(65,0,20,.88), rgba(65,0,20,.45)), url(${feedbackImg})`,
@@ -158,19 +168,19 @@ const Feedback = () => {
           backgroundPosition: "center",
         }}
       >
-        <div className="text-center px-5 py-10">
+        <div className="text-center px-5 py-8">
 
-          <h1 className="text-4xl md:text-6xl font-extrabold italic">
+          <h1 className="text-3xl md:text-5xl font-extrabold italic">
             Customer Feedback
 
-            <FaHeart className="inline-block text-yellow-400 text-3xl ml-3" />
+            <FaHeart className="inline-block text-yellow-400 text-2xl ml-3" />
           </h1>
 
-          <p className="mt-5 text-lg md:text-2xl">
+          <p className="mt-3 text-base md:text-xl">
             Your Experience Matters to Us ❤️
           </p>
 
-          <div className="w-32 h-1 bg-yellow-400 mx-auto mt-5 rounded-full" />
+          <div className="w-24 h-1 bg-yellow-400 mx-auto mt-4 rounded-full" />
 
         </div>
       </div>
@@ -178,44 +188,55 @@ const Feedback = () => {
 
       {/* ================= MAIN CONTENT ================= */}
 
-      <div className="max-w-[1600px] mx-auto px-4 md:px-8 -mt-6 relative z-10">
+      <div className="max-w-[1500px] mx-auto px-4 md:px-8 -mt-5 relative z-10">
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_0.8fr] gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_0.8fr] gap-5 items-start">
+
 
           {/* ================= FEEDBACK FORM ================= */}
 
-          <div className="bg-white rounded-2xl shadow-xl p-4 md:p-6 border border-gray-100">
+          <div className="bg-white rounded-2xl shadow-xl p-4 md:p-5 border border-gray-100">
 
-            <div className="flex items-center gap-3 mb-7">
+            {/* FEEDBACK HEADER */}
 
-              <div className="w-12 h-12 rounded-full bg-pink-100 text-[#990033] flex items-center justify-center text-xl">
+            <div className="flex items-center gap-3 mb-5">
+
+              <div className="w-10 h-10 rounded-full bg-pink-100 text-[#990033]
+                flex items-center justify-center text-lg flex-shrink-0">
+
                 <FaQuoteLeft />
+
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-[#990033]">
+
+                <h2 className="text-xl font-bold text-[#990033]">
                   Share Your Experience
                 </h2>
 
-                <p className="text-sm text-gray-500">
+                <p className="text-xs md:text-sm text-gray-500">
                   Help us serve you better with your valuable feedback.
                 </p>
+
               </div>
 
             </div>
 
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            {/* ================= FEEDBACK FORM ================= */}
 
-              {/* Q1 STAR RATING */}
+            <form onSubmit={handleSubmit} className="space-y-5">
+
+
+              {/* Q1 OVERALL EXPERIENCE */}
 
               <div>
 
-                <label className="block font-bold text-gray-800 2">
+                <label className="block font-bold text-gray-800 text-sm mb-2">
                   1. How would you rate your overall experience?
                 </label>
 
-                <div className="flex flex-wrap items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3">
 
                   <div className="flex gap-2">
 
@@ -229,15 +250,14 @@ const Feedback = () => {
                         onClick={() =>
                           updateField("overallExperience", rating.value)
                         }
-                        className="text-3xl hover:scale-125 transition duration-200"
+                        className="text-2xl hover:scale-125 transition duration-200"
                         aria-label={`${rating.value} stars`}
                       >
 
                         <FaStar
                           className={
-                            rating.value <= (
-                              hoverRating || formData.overallExperience
-                            )
+                            rating.value <=
+                              (hoverRating || formData.overallExperience)
                               ? "text-yellow-400"
                               : "text-gray-200"
                           }
@@ -251,7 +271,7 @@ const Feedback = () => {
 
                   {formData.overallExperience > 0 && (
 
-                    <span className="bg-[#990033] text-white px-4 py-2 rounded-full text-sm font-semibold">
+                    <span className="bg-[#990033] text-white px-3 py-1 rounded-full text-xs font-semibold">
                       {formData.overallExperience}/5
                     </span>
 
@@ -266,11 +286,11 @@ const Feedback = () => {
 
               <div>
 
-                <label className="block font-bold text-gray-800 mb-4">
-                  2. How was the taste and quality of the biryani?
+                <label className="block font-bold text-gray-800 text-sm mb-3">
+                  2. How was the taste and quality of our biryani?
                 </label>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
 
                   {[
                     ["Excellent", "🍛"],
@@ -285,6 +305,7 @@ const Feedback = () => {
                       value={value}
                       emoji={emoji}
                       selected={formData.tasteQuality === value}
+                      onSelect={updateField}
                     />
 
                   ))}
@@ -294,110 +315,28 @@ const Feedback = () => {
               </div>
 
 
-              {/* Q3 SPICE LEVEL */}
+              {/* Q3 DELIVERY EXPERIENCE */}
 
               <div>
 
-                <label className="block font-bold text-gray-800 mb-3">
-                  3. Was the spice level as per your preference?
+                <label className="block font-bold text-gray-800 text-sm mb-3">
+                  3. How was your delivery experience?
                 </label>
 
-                <div className="flex flex-wrap gap-3">
-
-                  {["Yes", "Too Spicy", "Less Spicy"].map((value) => (
-
-                    <OptionButton
-                      key={value}
-                      name="spiceLevel"
-                      value={value}
-                      selected={formData.spiceLevel === value}
-                    />
-
-                  ))}
-
-                </div>
-
-              </div>
-
-
-              {/* Q4 WEBSITE EXPERIENCE */}
-
-              <div>
-
-                <label className="block font-bold text-gray-800 mb-3">
-                  4. How easy was it to use our website?
-                </label>
-
-                <div className="flex flex-wrap gap-3">
-
-                  {["Very Easy", "Easy", "Average", "Difficult"].map((value) => (
-
-                    <OptionButton
-                      key={value}
-                      name="websiteEase"
-                      value={value}
-                      selected={formData.websiteEase === value}
-                    />
-
-                  ))}
-
-                </div>
-
-              </div>
-
-
-              {/* Q5 DELIVERY */}
-
-              <div>
-
-                <label className="block font-bold text-gray-800 mb-3">
-                  5. Was your order delivered on time?
-                </label>
-
-                <div className="flex flex-wrap gap-3">
-
-                  <OptionButton
-                    name="deliveryOnTime"
-                    value="Yes"
-                    emoji="🚀"
-                    selected={formData.deliveryOnTime === "Yes"}
-                  />
-
-                  <OptionButton
-                    name="deliveryOnTime"
-                    value="No"
-                    emoji="⏳"
-                    selected={formData.deliveryOnTime === "No"}
-                  />
-
-                </div>
-
-              </div>
-
-
-              {/* Q6 SERVICE */}
-
-              <div>
-
-                <label className="block font-bold text-gray-800 mb-3">
-                  6. How satisfied are you with our service?
-                </label>
-
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-2">
 
                   {[
-                    ["Very Satisfied", "😍"],
-                    ["Satisfied", "😊"],
-                    ["Neutral", "😐"],
-                    ["Unsatisfied", "😞"],
+                    ["On Time", "🚀"],
+                    ["Delayed", "⏳"],
                   ].map(([value, emoji]) => (
 
                     <OptionButton
                       key={value}
-                      name="serviceSatisfaction"
+                      name="deliveryOnTime"
                       value={value}
                       emoji={emoji}
-                      selected={formData.serviceSatisfaction === value}
+                      selected={formData.deliveryOnTime === value}
+                      onSelect={updateField}
                     />
 
                   ))}
@@ -407,52 +346,23 @@ const Feedback = () => {
               </div>
 
 
-              {/* Q7 RECOMMEND */}
+              {/* Q4 COMMENTS */}
 
               <div>
 
-                <label className="block font-bold text-gray-800 mb-3">
-                  7. Would you recommend our biryani to others?
-                </label>
-
-                <div className="flex gap-3">
-
-                  <OptionButton
-                    name="recommend"
-                    value="Yes"
-                    emoji="❤️"
-                    selected={formData.recommend === "Yes"}
-                  />
-
-                  <OptionButton
-                    name="recommend"
-                    value="No"
-                    emoji="👎"
-                    selected={formData.recommend === "No"}
-                  />
-
-                </div>
-
-              </div>
-
-
-              {/* Q8 COMMENTS */}
-
-              <div>
-
-                <label className="block font-bold text-gray-800 mb-3">
-                  8. Any suggestions or comments?
+                <label className="block font-bold text-gray-800 text-sm mb-2">
+                  4. Any suggestions or comments?
                 </label>
 
                 <textarea
-                  rows="4"
+                  rows={3}
                   maxLength={300}
                   value={formData.comments}
                   onChange={(e) =>
                     updateField("comments", e.target.value)
                   }
-                  placeholder="Write your feedback or suggestions here..."
-                  className="w-full border border-gray-300 rounded-xl px-4 py-3
+                  placeholder="Share your experience or suggestions with us..."
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm
                   focus:outline-none focus:ring-2 focus:ring-[#990033]
                   transition resize-none"
                 />
@@ -463,18 +373,39 @@ const Feedback = () => {
 
               </div>
 
+              {/* Question 5: Order Again */}
+              <div>
+                <label className="block text-gray-800 font-semibold mb-3">
+                  5. Would you order from us again?
+                </label>
+
+                <div className="flex flex-wrap gap-3">
+                  {["Definitely", "Maybe", "No"].map((option) => (
+                    <OptionButton
+                      key={option}
+                      name="wouldOrderAgain"
+                      value={option}
+                      selected={formData.wouldOrderAgain === option}
+                      onSelect={updateField}
+                    />
+                  ))}
+                </div>
+              </div>
 
               {/* SUBMIT BUTTON */}
 
               <button
                 type="submit"
                 className="w-full bg-[#990033] hover:bg-[#760026]
-                text-white py-4 rounded-xl font-bold text-lg
+                text-white py-3 rounded-xl font-bold text-base
                 flex justify-center items-center gap-3
-                transition duration-300 shadow-lg hover:shadow-xl"
+                transition duration-300 shadow-md hover:shadow-lg"
               >
+
                 <FaPaperPlane />
+
                 Submit Feedback
+
               </button>
 
             </form>
@@ -482,42 +413,48 @@ const Feedback = () => {
           </div>
 
 
+
           {/* ================= RIGHT SIDE ================= */}
 
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-5">
+
 
             {/* PROMOTIONAL IMAGE */}
 
             <div className="relative overflow-hidden rounded-2xl shadow-lg group">
+
               <img
                 src={feedbackImg}
                 alt="Love Our Biryani? Tell Us What You Think!"
-                className="w-full h-[180px] md:h-[250px] object-cover
-  group-hover:scale-105 transition duration-500"
+                className="w-full h-[180px] md:h-[220px] object-cover
+                group-hover:scale-105 transition duration-500"
               />
 
             </div>
 
 
-            {/* CUSTOMER LOVE CARD */}
 
-            {/* DYNAMIC CUSTOMER REVIEWS */}
+            {/* ================= CUSTOMER REVIEWS ================= */}
 
             <div className="bg-gradient-to-br from-pink-50 via-white to-orange-50
-rounded-2xl p-4 shadow-lg border border-pink-100">
+              rounded-2xl p-4 shadow-lg border border-pink-100">
 
-              {/* Heading */}
+
+              {/* REVIEW HEADING */}
 
               <div className="flex items-center justify-between mb-3">
 
                 <div className="flex items-center gap-2">
 
                   <div className="w-9 h-9 bg-[#990033] text-white rounded-full
-    flex items-center justify-center text-base">
+                    flex items-center justify-center text-base">
+
                     <FaUsers />
+
                   </div>
 
                   <div>
+
                     <h2 className="text-lg font-bold text-[#990033]">
                       Customer Reviews
                     </h2>
@@ -525,6 +462,7 @@ rounded-2xl p-4 shadow-lg border border-pink-100">
                     <p className="text-[11px] text-gray-500">
                       What our customers say ❤️
                     </p>
+
                   </div>
 
                 </div>
@@ -534,28 +472,35 @@ rounded-2xl p-4 shadow-lg border border-pink-100">
               </div>
 
 
-              {/* Review Card */}
 
-              <div className="bg-white rounded-2xl p-5 shadow-sm border border-pink-100">
+              {/* REVIEW CARD */}
 
-                {/* Customer Details */}
+              <div className="bg-white rounded-xl p-4 shadow-sm border border-pink-100">
+
+
+                {/* CUSTOMER DETAILS */}
 
                 <div className="flex items-center gap-3">
 
                   <div className="w-9 h-9 rounded-full bg-pink-100
-      flex items-center justify-center text-2xl">
+                    flex items-center justify-center text-2xl">
+
                     {customerReviews[activeReview].emoji}
+
                   </div>
 
                   <div className="flex-1">
 
-                    <h3 className="font-bold text-gray-800">
+                    <h3 className="font-bold text-gray-800 text-sm">
                       {customerReviews[activeReview].name}
                     </h3>
 
                     <p className="text-xs text-gray-500 flex items-center gap-1">
+
                       <FaMapMarkerAlt className="text-[#990033]" />
+
                       {customerReviews[activeReview].location}
+
                     </p>
 
                   </div>
@@ -567,9 +512,10 @@ rounded-2xl p-4 shadow-lg border border-pink-100">
                 </div>
 
 
-                {/* Star Rating */}
 
-                <div className="flex gap-1 mt-5">
+                {/* STAR RATING */}
+
+                <div className="flex gap-1 mt-4">
 
                   {[1, 2, 3, 4, 5].map((star) => (
 
@@ -587,21 +533,25 @@ rounded-2xl p-4 shadow-lg border border-pink-100">
                 </div>
 
 
-                {/* Review Text */}
 
-                <p className="text-gray-700 leading-7 mt-4 italic min-h-[100px]">
+                {/* REVIEW TEXT */}
+
+                <p className="text-gray-700 leading-6 text-sm mt-3 italic min-h-[90px]">
                   "{customerReviews[activeReview].review}"
                 </p>
 
 
-                {/* Customer Badge */}
 
-                <div className="border-t border-pink-100 pt-4 mt-4">
+                {/* CUSTOMER BADGE */}
+
+                <div className="border-t border-pink-100 pt-3 mt-3">
 
                   <span className="inline-flex items-center gap-2
-      bg-green-50 text-green-700 px-3 py-2 rounded-full text-xs font-semibold">
+                    bg-green-50 text-green-700 px-3 py-1.5 rounded-full
+                    text-xs font-semibold">
 
                     <span>✓</span>
+
                     Customer Experience
 
                   </span>
@@ -611,22 +561,23 @@ rounded-2xl p-4 shadow-lg border border-pink-100">
               </div>
 
 
-              {/* Navigation */}
 
-              <div className="flex items-center justify-between mt-5">
+              {/* REVIEW NAVIGATION */}
 
-                <p className="text-sm text-gray-500">
+              <div className="flex items-center justify-between mt-4">
+
+                <p className="text-xs text-gray-500">
                   Review {activeReview + 1} of {customerReviews.length}
                 </p>
 
-                <div className="flex gap-3">
+                <div className="flex gap-2">
 
                   <button
                     type="button"
                     onClick={previousReview}
-                    className="w-10 h-10 rounded-full border border-[#990033]
-        text-[#990033] flex items-center justify-center
-        hover:bg-[#990033] hover:text-white transition"
+                    className="w-9 h-9 rounded-full border border-[#990033]
+                    text-[#990033] flex items-center justify-center
+                    hover:bg-[#990033] hover:text-white transition"
                     aria-label="Previous review"
                   >
                     <FaChevronLeft />
@@ -635,9 +586,9 @@ rounded-2xl p-4 shadow-lg border border-pink-100">
                   <button
                     type="button"
                     onClick={nextReview}
-                    className="w-10 h-10 rounded-full bg-[#990033]
-        text-white flex items-center justify-center
-        hover:bg-[#760026] transition"
+                    className="w-9 h-9 rounded-full bg-[#990033]
+                    text-white flex items-center justify-center
+                    hover:bg-[#760026] transition"
                     aria-label="Next review"
                   >
                     <FaChevronRight />
@@ -648,9 +599,10 @@ rounded-2xl p-4 shadow-lg border border-pink-100">
               </div>
 
 
-              {/* Review Indicators */}
 
-              <div className="flex justify-center gap-2 mt-5">
+              {/* REVIEW INDICATORS */}
+
+              <div className="flex justify-center gap-2 mt-4">
 
                 {customerReviews.map((review, index) => (
 
@@ -659,8 +611,8 @@ rounded-2xl p-4 shadow-lg border border-pink-100">
                     type="button"
                     onClick={() => setActiveReview(index)}
                     className={`h-2 rounded-full transition-all ${activeReview === index
-                      ? "w-7 bg-[#990033]"
-                      : "w-2 bg-pink-200"
+                        ? "w-7 bg-[#990033]"
+                        : "w-2 bg-pink-200"
                       }`}
                     aria-label={`Show review ${index + 1}`}
                   />
@@ -672,15 +624,16 @@ rounded-2xl p-4 shadow-lg border border-pink-100">
             </div>
 
 
-            {/* WHY FEEDBACK MATTERS */}
 
-            <div className="bg-white rounded-2xl p-7 shadow-md">
+            {/* ================= WHY FEEDBACK MATTERS ================= */}
 
-              <h2 className="text-xl font-bold text-[#990033] mb-5">
+            {/* <div className="bg-white rounded-2xl p-5 shadow-md">
+
+              <h2 className="text-lg font-bold text-[#990033] mb-4">
                 Why Your Feedback Matters
               </h2>
 
-              <div className="space-y-4 text-gray-700">
+              <div className="space-y-3 text-sm text-gray-700">
 
                 {[
                   "Improve food quality",
@@ -690,15 +643,18 @@ rounded-2xl p-4 shadow-lg border border-pink-100">
                 ].map((item) => (
 
                   <p key={item} className="flex items-center gap-3">
-                    <FaCheckCircle className="text-green-600" />
+
+                    <FaCheckCircle className="text-green-600 flex-shrink-0" />
+
                     {item}
+
                   </p>
 
                 ))}
 
               </div>
 
-            </div>
+            </div> */}
 
           </div>
 
@@ -707,29 +663,45 @@ rounded-2xl p-4 shadow-lg border border-pink-100">
       </div>
 
 
+
       {/* ================= SUCCESS POPUP ================= */}
 
       {showSuccess && (
 
         <div className="fixed inset-0 z-50 bg-black/60
-        flex items-center justify-center px-4">
+          flex items-center justify-center px-4">
 
           <div className="bg-white rounded-3xl p-8 max-w-md w-full
-          text-center shadow-2xl relative animate-[fadeIn_.3s_ease-out]">
+            text-center shadow-2xl relative">
+
+            {/* CLOSE POPUP */}
 
             <button
+              type="button"
               onClick={() => setShowSuccess(false)}
               className="absolute top-4 right-4 text-gray-400 hover:text-red-500"
               aria-label="Close popup"
             >
+
               <FaTimes />
+
             </button>
 
+
+
+            {/* SUCCESS ICON */}
+
             <div className="w-20 h-20 bg-green-100 text-green-600
-            rounded-full flex items-center justify-center
-            text-4xl mx-auto mb-5">
+              rounded-full flex items-center justify-center
+              text-4xl mx-auto mb-5">
+
               <FaCheckCircle />
+
             </div>
+
+
+
+            {/* SUCCESS MESSAGE */}
 
             <h2 className="text-2xl font-bold text-[#990033] mb-3">
               Thank You! ❤️
@@ -740,7 +712,12 @@ rounded-2xl p-4 shadow-lg border border-pink-100">
               Your experience matters to Delight Biryani!
             </p>
 
+
+
+            {/* CONTINUE BUTTON */}
+
             <button
+              type="button"
               onClick={() => setShowSuccess(false)}
               className="mt-7 bg-[#990033] text-white px-8 py-3
               rounded-full font-semibold hover:bg-[#760026] transition"
