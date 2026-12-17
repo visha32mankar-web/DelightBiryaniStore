@@ -12,6 +12,7 @@ const adminRoutes = require("./routes/adminRoutes");
 const foodRoutes = require("./routes/foodRoutes");
 
 const chatRoutes =require("./routes/chatRoutes");
+const feedbackRoutes = require("./routes/feedbackRoutes");
 
 //middlware
 app.use(cors());
@@ -20,8 +21,8 @@ app.use(express.json());
 app.use("/api/auth",authRoutes);
 app.use("/api/admin",adminRoutes);
 app.use("/api/foods", foodRoutes);
-
 app.use("/api/chat", chatRoutes);
+app.use("/api/feedback", feedbackRoutes);
 
 
 mongoose
@@ -30,6 +31,9 @@ mongoose
     .catch((err) => console.log("MongoDB Error:", err));
 
 
-app.listen(process.env.PORT,()=>{
-    console.log(`Server running on port ${process.env.PORT}`);
+// app.listen(process.env.PORT,()=>{
+//     console.log(`Server running on port ${process.env.PORT}`);
+// });
+app.listen(process.env.PORT || 5000, () => {
+  console.log(`Server running on port ${process.env.PORT || 5000}`);
 });

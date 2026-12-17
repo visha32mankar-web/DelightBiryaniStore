@@ -1,42 +1,65 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
 
-@import "tailwindcss"; 
+@import "tailwindcss";
 
-/* Global Font */
-html, body {
+
+/* ================================= */
+/* GLOBAL STYLES */
+/* ================================= */
+
+html,
+body {
   font-family: 'Outfit', sans-serif;
+  scroll-behavior: smooth;
+  margin: 0;
+  padding: 0;
 }
-/* Theme Colors */
+
+
+/* ================================= */
+/* THEME COLORS */
+/* ================================= */
+
 :root {
-  --color-primary: #FFB600;      /* yellow */
-  --color-secondary: #930035;   /* maroon */
-  --color-background:  #FFFFFF; 
+  --color-primary: #FFB600;
+  --color-secondary: #930035;
+  --color-background: #FFFFFF;
 }
 
-/*   color: #FFB600;  yellow    */
-/*   bg-color: #930035;  pink  */
 
+/* ================================= */
+/* SCROLLBAR */
+/* ================================= */
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
 .scrollbar-hide {
+  -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
+
+/* ================================= */
+/* SLIDE ANIMATION */
+/* ================================= */
 
 @keyframes slideUp {
   0% {
     opacity: 0;
     transform: translateY(20px);
   }
+
   20% {
     opacity: 1;
     transform: translateY(0);
   }
+
   80% {
     opacity: 1;
   }
+
   100% {
     opacity: 0;
     transform: translateY(-20px);
@@ -49,56 +72,10 @@ html, body {
 
 
 /* ================================= */
-/* CONTACT PAGE ANIMATIONS */
+/* MENU PAGE ANIMATIONS */
 /* ================================= */
 
-@keyframes fadeInLeft {
-
-  from {
-    opacity: 0;
-    transform: translateX(-35px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-
-}
-
-
-@keyframes fadeInRight {
-
-  from {
-    opacity: 0;
-    transform: translateX(35px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-
-}
-
-
-@keyframes fadeInDown {
-
-  from {
-    opacity: 0;
-    transform: translateY(-25px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-}
-
-
-@keyframes fadeInUp {
-
+@keyframes menuFadeUp {
   from {
     opacity: 0;
     transform: translateY(25px);
@@ -108,12 +85,100 @@ html, body {
     opacity: 1;
     transform: translateY(0);
   }
+}
 
+@keyframes categoryHover {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes floatingCart {
+  0% {
+    transform: translate(-50%, 10px);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+.animate-menu-fade {
+  animation: menuFadeUp 0.7s ease-out both;
+}
+
+.animate-category-hover {
+  animation: categoryHover 0.3s ease-in-out;
+}
+
+.animate-floating-cart {
+  animation: floatingCart 0.4s ease-out;
+}
+
+
+/* ================================= */
+/* CONTACT PAGE ANIMATIONS */
+/* ================================= */
+
+@keyframes fadeInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+
+@keyframes fadeInRight {
+  from {
+    opacity: 0;
+    transform: translateX(35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 
 @keyframes cardFade {
-
   from {
     opacity: 0;
     transform: translateY(20px);
@@ -123,11 +188,12 @@ html, body {
     opacity: 1;
     transform: translateY(0);
   }
-
 }
 
 
+/* ================================= */
 /* ANIMATION CLASSES */
+/* ================================= */
 
 .animate-fade-left {
   animation: fadeInLeft 0.8s ease-out both;
@@ -150,7 +216,9 @@ html, body {
 }
 
 
+/* ================================= */
 /* ACCESSIBILITY */
+/* ================================= */
 
 @media (prefers-reduced-motion: reduce) {
 
