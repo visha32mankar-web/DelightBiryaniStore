@@ -105,14 +105,42 @@ exports.verifyOTP = async (req, res) => {
       });
     }
 
-    const record = await OTP.findOne({ mobile: finalMobile });
+const record = await OTP.findOne({
+  mobile: finalMobile
+});
 
-    if (!record || record.otp !== String(otp)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid OTP",
-      });
-    }
+console.log("========== OTP DEBUG ==========");
+console.log("Entered Mobile:", finalMobile);
+console.log("Entered OTP:", String(otp));
+console.log("MongoDB Record:", record);
+console.log("Stored OTP:", record?.otp);
+console.log("OTP Match:", record?.otp === String(otp).trim());
+console.log("================================");
+
+if (!record || String(record.otp).trim() !== String(otp).trim()) {
+  return res.status(400).json({
+    success: false,
+    message: "Invalid OTP",
+  });
+}
+
+console.log("========== OTP VERIFICATION ==========");
+console.log("Mobile:", finalMobile);
+console.log("Entered OTP:", String(otp));
+console.log("OTP Record Found:", !!record);
+console.log("Stored OTP:", record ? String(record.otp) : "Not Found");
+console.log(
+  "OTP Matched:",
+  record ? String(record.otp) === String(otp).trim() : false
+);
+console.log("=======================================");
+
+if (!record || String(record.otp) !== String(otp).trim()) {
+  return res.status(400).json({
+    success: false,
+    message: "Invalid OTP",
+  });
+}
 
     if (record.expiresAt < new Date()) {
       return res.status(400).json({
@@ -239,3 +267,35 @@ exports.loginWithEmail = async (req, res) => {
   }
 };
 
+
+// GET Logg-IN USER PROFILE
+exports.getMyProfile = async (req, res) => {
+  try {
+
+    const userId = req.user.id;
+
+    const user = await User.findById(userId).select("-password -otp -otpExpire");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      user,
+    });
+
+  } catch (error) {
+
+    console.error("GET PROFILE ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch profile",
+    });
+
+  }
+};

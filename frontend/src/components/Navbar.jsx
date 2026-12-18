@@ -63,6 +63,8 @@ const Navbar = () => {
     const [isLoggedIn, setIsLoggedIn] = useState(
         Boolean(localStorage.getItem("token"))
     );
+    const [user, setUser] = useState(null);
+    const [profileLoading, setProfileLoading] = useState(false);
 
     const [openAccount, setOpenAccount] = useState(false);
     const [loadingLocation, setLoadingLocation] = useState(false);
@@ -375,14 +377,16 @@ const Navbar = () => {
     };
 
     // LOGOUT FUNCTION
-
     const handleLogout = () => {
+
         localStorage.removeItem("token");
         localStorage.removeItem("role");
         localStorage.removeItem("mobile");
         localStorage.removeItem("email");
 
         setIsLoggedIn(false);
+        setUser(null);
+
         setOpenAccount(false);
         setOpen(false);
 
@@ -390,14 +394,15 @@ const Navbar = () => {
     };
 
     // LOGIN SUCCESS
+    const handleLoginSuccess = async () => {
 
-    const handleLoginSuccess = () => {
         setIsLoggedIn(Boolean(localStorage.getItem("token")));
 
         setOpenLogin(false);
         setOpen(false);
-    };
 
+        await fetchUser();
+    };
     // OPEN LOGIN MODAL
 
     const handleOpenLogin = () => {
@@ -411,6 +416,52 @@ const Navbar = () => {
         setOpen(false);
         setOpenAccount(false);
     };
+
+    //profile 
+    const fetchUser = async () => {
+        try {
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                setUser(null);
+                return;
+            }
+
+            setProfileLoading(true);
+
+            const response = await fetch(
+                "http://localhost:5000/api/auth/profile",
+                {
+                    method: "GET",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to fetch profile");
+            }
+
+            setUser(data.user);
+
+        } catch (error) {
+            console.error("Profile fetching error:", error);
+            setUser(null);
+
+        } finally {
+            setProfileLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        if (localStorage.getItem("token")) {
+            fetchUser();
+        }
+    }, []);
 
     return (
         <>
@@ -576,27 +627,35 @@ const Navbar = () => {
 
                                     <div className="absolute right-0 mt-3 w-80 bg-white shadow-xl rounded-lg z-50 border border-gray-100">
 
-                                        {/* PROFILE HEADER */}
+                                        {/* USER PROFILE HEADER */}
 
-                                        <div className="flex items-center gap-3 px-4 py-3 border-b">
+<div className="flex items-center gap-3 px-4 py-3 border-b">
 
-                                            <FaUserCircle className="text-gray-500 text-4xl" />
+    <div className="shrink-0">
+        {user?.profileImage ? (
+            <img
+                src={`http://localhost:5000${user.profileImage}`}
+                alt="Profile"
+                className="w-12 h-12 rounded-full object-cover border"
+            />
+        ) : (
+            <FaUserCircle className="text-gray-500 text-4xl" />
+        )}
+    </div>
 
-                                            <div className="text-sm">
+    <div className="flex-1 min-w-0">
 
-                                                <p className="font-semibold">
-                                                    My Account
-                                                </p>
+        <p className="font-semibold text-gray-900 text-sm truncate">
+            {user?.name || "My Account"}
+        </p>
 
-                                                <p className="text-gray-500 text-xs">
-                                                    {localStorage.getItem("mobile") ||
-                                                        localStorage.getItem("email") ||
-                                                        "Welcome"}
-                                                </p>
+        <p className="text-gray-500 text-xs truncate">
+            {user?.email || user?.mobile || "Welcome"}
+        </p>
 
-                                            </div>
-                                        </div>
+    </div>
 
+</div>
                                         {/* ACCOUNT MENU ITEMS */}
 
                                         <div className="py-2">
