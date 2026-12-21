@@ -92,17 +92,33 @@ const LoginModal = ({ isOpen, onClose, onLoginSuccess }) => {
   // ================= SAVE LOGIN DETAILS =================
 
   const saveLoginDetails = (response, loginMethod, loginValue) => {
+    // authService currently returns response.data directly (not the Axios object).
+    // This supports both a direct API payload and an Axios-style response.
+    const data =
+      response?.data?.data ||
+      response?.data ||
+      response;
 
-    const data = response?.data?.data || response?.data;
+    console.log("LOGIN API PAYLOAD:", {
+      success: data?.success,
+      hasToken: Boolean(data?.token),
+      role: data?.role,
+      hasUser: Boolean(data?.user),
+    });
 
     if (!data?.token || !data?.role) {
       throw new Error(
-        "Login response is missing token or user role."
+        "Login response is missing token or user role. Check the /verify-otp API response."
       );
     }
 
+    // Save authentication details before notifying the rest of the app.
     localStorage.setItem("token", data.token);
     localStorage.setItem("role", data.role);
+
+    if (data.user) {
+      localStorage.setItem("user", JSON.stringify(data.user));
+    }
 
     if (loginMethod === "phone") {
       localStorage.setItem("mobile", loginValue);
@@ -112,21 +128,21 @@ const LoginModal = ({ isOpen, onClose, onLoginSuccess }) => {
       localStorage.setItem("email", loginValue);
     }
 
+    // Notify components that listen for authentication changes.
+    window.dispatchEvent(new Event("authChanged"));
+
     if (typeof onLoginSuccess === "function") {
-      onLoginSuccess();
+      onLoginSuccess(data.user || data);
     }
 
     resetForm();
-
     onClose?.();
 
-    // Redirect based on user role
-    if (data.role === "admin") {
-      navigate("/admin", { replace: true });
-    } else {
-      navigate("/", { replace: true });
-    }
-
+    // Reload only after the token has been stored and the modal is closed.
+    // This lets Navbar and other components initialize from the new session.
+    window.setTimeout(() => {
+      window.location.reload();
+    }, 150);
   };
 
   // ================= SEND OTP =================
@@ -353,11 +369,10 @@ const LoginModal = ({ isOpen, onClose, onLoginSuccess }) => {
               type="button"
               onClick={() => handleLoginType("phone")}
               disabled={loading}
-              className={`px-6 py-2 font-medium ${
-                loginType === "phone"
+              className={`px-6 py-2 font-medium ${loginType === "phone"
                   ? "border-b-2 border-black text-black"
                   : "text-gray-400"
-              }`}
+                }`}
             >
               Phone
             </button>
@@ -366,11 +381,10 @@ const LoginModal = ({ isOpen, onClose, onLoginSuccess }) => {
               type="button"
               onClick={() => handleLoginType("email")}
               disabled={loading}
-              className={`px-6 py-2 font-medium ${
-                loginType === "email"
+              className={`px-6 py-2 font-medium ${loginType === "email"
                   ? "border-b-2 border-black text-black"
                   : "text-gray-400"
-              }`}
+                }`}
             >
               Email
             </button>

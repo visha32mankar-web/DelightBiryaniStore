@@ -1,46 +1,32 @@
 const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
 
-const userSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    trim: true,
-  },
-  email: {
-    type: String,
-    unique: true,
-    lowercase: true,
-    trim: true,
-    sparse: true,
-  },
-  mobile: {
-    type: String,
-    unique: true,
-    sparse: true,
-    default: undefined
-  },
-  otp: String,
-  otpExpire: Date,
+const userSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+    },
 
-  password: {
-    type: String,
-  },
-  profileImage: {
+    email: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+
+    mobile: {
+      type: String,
+    },
+
+    password: {
+      type: String,
+    },
+
+    profileImage: {
       type: String,
       default: "",
     },
-  role: {
-    type: String,
-    enum: ["user", "admin"],
-    default: "user",
   },
-}, { timestamps: true });
-
-userSchema.pre("save", async function () {
-  if (!this.isModified("password") || !this.password) {
-    return;
-  }
-  this.password = await bcrypt.hash(this.password, 10);
-});
+  { timestamps: true }
+);
 
 module.exports = mongoose.model("User", userSchema);
