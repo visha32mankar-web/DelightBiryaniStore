@@ -105,42 +105,42 @@ exports.verifyOTP = async (req, res) => {
       });
     }
 
-const record = await OTP.findOne({
-  mobile: finalMobile
-});
+    const record = await OTP.findOne({
+      mobile: finalMobile
+    });
 
-console.log("========== OTP DEBUG ==========");
-console.log("Entered Mobile:", finalMobile);
-console.log("Entered OTP:", String(otp));
-console.log("MongoDB Record:", record);
-console.log("Stored OTP:", record?.otp);
-console.log("OTP Match:", record?.otp === String(otp).trim());
-console.log("================================");
+    console.log("========== OTP DEBUG ==========");
+    console.log("Entered Mobile:", finalMobile);
+    console.log("Entered OTP:", String(otp));
+    console.log("MongoDB Record:", record);
+    console.log("Stored OTP:", record?.otp);
+    console.log("OTP Match:", record?.otp === String(otp).trim());
+    console.log("================================");
 
-if (!record || String(record.otp).trim() !== String(otp).trim()) {
-  return res.status(400).json({
-    success: false,
-    message: "Invalid OTP",
-  });
-}
+    if (!record || String(record.otp).trim() !== String(otp).trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid OTP",
+      });
+    }
 
-console.log("========== OTP VERIFICATION ==========");
-console.log("Mobile:", finalMobile);
-console.log("Entered OTP:", String(otp));
-console.log("OTP Record Found:", !!record);
-console.log("Stored OTP:", record ? String(record.otp) : "Not Found");
-console.log(
-  "OTP Matched:",
-  record ? String(record.otp) === String(otp).trim() : false
-);
-console.log("=======================================");
+    console.log("========== OTP VERIFICATION ==========");
+    console.log("Mobile:", finalMobile);
+    console.log("Entered OTP:", String(otp));
+    console.log("OTP Record Found:", !!record);
+    console.log("Stored OTP:", record ? String(record.otp) : "Not Found");
+    console.log(
+      "OTP Matched:",
+      record ? String(record.otp) === String(otp).trim() : false
+    );
+    console.log("=======================================");
 
-if (!record || String(record.otp) !== String(otp).trim()) {
-  return res.status(400).json({
-    success: false,
-    message: "Invalid OTP",
-  });
-}
+    if (!record || String(record.otp) !== String(otp).trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid OTP",
+      });
+    }
 
     if (record.expiresAt < new Date()) {
       return res.status(400).json({
@@ -267,35 +267,207 @@ exports.loginWithEmail = async (req, res) => {
   }
 };
 
-
-// GET Logg-IN USER PROFILE
+// GET LOGGED-IN USER PROFILE
 exports.getMyProfile = async (req, res) => {
+    try {
+        const userId = req.user.id;
+
+        const user = await User.findById(userId)
+            .select("-password -otp -otpExpire");
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            user
+        });
+
+    } catch (error) {
+        console.error("GET PROFILE ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch profile"
+        });
+    }
+};
+
+
+// UPDATE LOGGED-IN USER PROFILE
+exports.updateMyProfile = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const { name, email } = req.body;
+
+        const user = await User.findById(userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        // UPDATE NAME
+        if (name !== undefined) {
+            if (typeof name !== "string" || !name.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Name cannot be empty"
+                });
+            }
+
+            user.name = name.trim();
+        }
+
+        // UPDATE EMAIL
+        if (email !== undefined) {
+            if (typeof email !== "string") {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid email"
+                });
+            }
+
+            const normalizedEmail = email.trim().toLowerCase();
+
+            if (normalizedEmail) {
+                const existingUser = await User.findOne({
+                    email: normalizedEmail,
+                    _id: { $ne: userId }
+                });
+
+                if (existingUser) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Email already registered"
+                    });
+                }
+
+                user.email = normalizedEmail;
+            }
+        }
+
+        // UPDATE PROFILE IMAGE
+        if (req.file) {
+            user.profileImage =
+                `/uploads/profiles/${req.file.filename}`;
+        }
+
+        await user.save();
+
+        const updatedUser = await User.findById(userId)
+            .select("-password -otp -otpExpire");
+
+        return res.status(200).json({
+            success: true,
+            message: "Profile updated successfully",
+            user: updatedUser
+        });
+
+    } catch (error) {
+        console.error("UPDATE PROFILE ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+
+// UPDATE USER PROFILE
+exports.updateMyProfile = async (req, res) => {
+
   try {
 
     const userId = req.user.id;
 
-    const user = await User.findById(userId).select("-password -otp -otpExpire");
+    const { name, email } = req.body;
+
+    console.log("Received body:", req.body);
+    console.log("Received file:", req.file);
+
+    const user = await User.findById(userId);
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found",
+        message: "User not found"
       });
     }
 
+    // Update username
+    if (name !== undefined) {
+
+      if (!name.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "Name cannot be empty"
+        });
+      }
+
+      user.name = name.trim();
+    }
+
+    // Update email
+    if (email !== undefined) {
+
+      const normalizedEmail = email.trim().toLowerCase();
+
+      if (normalizedEmail) {
+
+        const existingUser = await User.findOne({
+          email: normalizedEmail,
+          _id: { $ne: userId }
+        });
+
+        if (existingUser) {
+          return res.status(400).json({
+            success: false,
+            message: "Email already registered"
+          });
+        }
+
+        user.email = normalizedEmail;
+      }
+    }
+
+    // Update profile image
+    if (req.file) {
+
+      user.profileImage =
+        `/uploads/profiles/${req.file.filename}`;
+
+    }
+
+    await user.save();
+
+    const updatedUser = await User.findById(userId)
+      .select("-password -otp -otpExpire");
+
     return res.status(200).json({
+
       success: true,
-      user,
+      message: "Profile updated successfully",
+      user: updatedUser
+
     });
 
   } catch (error) {
 
-    console.error("GET PROFILE ERROR:", error);
+    console.error("UPDATE PROFILE ERROR:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Failed to fetch profile",
+      message: error.message
     });
 
   }
+
 };

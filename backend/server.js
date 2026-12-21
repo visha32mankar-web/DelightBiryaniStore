@@ -2,6 +2,8 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 
+const path = require("path");
+
 require("dotenv").config();
 
 const app = express();
@@ -24,6 +26,8 @@ app.use("/api/admin",adminRoutes);
 app.use("/api/foods", foodRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/feedback", feedbackRoutes);
+
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 
 mongoose

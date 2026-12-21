@@ -403,8 +403,131 @@ const Navbar = () => {
 
         await fetchUser();
     };
-    // OPEN LOGIN MODAL
 
+    // OPEN PROFILE EDIT FORM
+    // const handleOpenProfileForm = () => {
+    //     setEditName(user?.name || "");
+    //     setEditEmail(user?.email || "");
+    //     setEditImage(null);
+    //     setImagePreview("");
+    //     setProfileMessage("");
+
+    //     setShowProfileForm((prev) => !prev);
+    // };
+
+
+    // SELECT PROFILE IMAGE
+    // const handleProfileImageChange = (e) => {
+    //     const file = e.target.files?.[0];
+
+    //     if (!file) return;
+
+    //     const allowedTypes = [
+    //         "image/jpeg",
+    //         "image/png",
+    //         "image/webp",
+    //     ];
+
+    //     if (!allowedTypes.includes(file.type)) {
+    //         setEditImage(null);
+    //         setImagePreview("");
+    //         setProfileMessage("Only JPG, PNG and WEBP images are allowed.");
+    //         e.target.value = "";
+    //         return;
+    //     }
+
+    //     if (file.size > 2 * 1024 * 1024) {
+    //         setEditImage(null);
+    //         setImagePreview("");
+    //         setProfileMessage("Image size must be less than 2 MB.");
+    //         e.target.value = "";
+    //         return;
+    //     }
+
+    //     setEditImage(file);
+    //     setImagePreview(URL.createObjectURL(file));
+    //     setProfileMessage("");
+    // };
+
+
+    // SAVE PROFILE DETAILS
+    // const handleSaveProfile = async (e) => {
+    //     e.preventDefault();
+
+    //     if (!editName.trim()) {
+    //         setProfileMessage("Please enter your name.");
+    //         return;
+    //     }
+
+    //     const token = localStorage.getItem("token");
+
+    //     if (!token) {
+    //         setProfileMessage("Please login again.");
+    //         return;
+    //     }
+
+    //     try {
+    //         setProfileSaving(true);
+    //         setProfileMessage("");
+
+    //         const formData = new FormData();
+
+    //         formData.append("name", editName.trim());
+    //         formData.append("email", editEmail.trim());
+
+    //         if (editImage) {
+    //             formData.append("profileImage", editImage);
+    //         }
+
+    //         const response = await fetch(
+    //             "http://localhost:5000/api/auth/profile",
+    //             {
+    //                 method: "PUT",
+    //                 headers: {
+    //                     Authorization: `Bearer ${token}`,
+    //                 },
+    //                 body: formData,
+    //             }
+    //         );
+
+    //         const data = await response.json();
+
+    //         if (!response.ok) {
+    //             throw new Error(data.message || "Profile update failed.");
+    //         }
+
+    //         setUser(data.user);
+
+    //         setEditName(data.user.name || "");
+    //         setEditEmail(data.user.email || "");
+
+    //         setEditImage(null);
+    //         setImagePreview("");
+
+    //         setProfileMessage("Profile updated successfully!");
+    //         setShowProfileForm(false);
+
+    //         // Refresh Navbar profile information
+    //         window.dispatchEvent(new Event("profileUpdated"));
+
+    //     } catch (error) {
+    //         console.error("PROFILE UPDATE ERROR:", error);
+    //         setProfileMessage(error.message || "Unable to update profile.");
+    //     } finally {
+    //         setProfileSaving(false);
+    //     }
+    // };
+
+
+    // CANCEL PROFILE EDITING
+    // const handleCancelProfileEdit = () => {
+    //     setShowProfileForm(false);
+    //     setEditImage(null);
+    //     setImagePreview("");
+    //     setProfileMessage("");
+    // };
+
+    // OPEN LOGIN MODAL
     const handleOpenLogin = () => {
         setOpenLogin(true);
         setOpen(false);
@@ -461,6 +584,19 @@ const Navbar = () => {
         if (localStorage.getItem("token")) {
             fetchUser();
         }
+    }, []);
+
+    // Refresh Navbar details after MyProfile.jsx saves profile changes
+    useEffect(() => {
+        const handleProfileUpdate = () => {
+            fetchUser();
+        };
+
+        window.addEventListener("profileUpdated", handleProfileUpdate);
+
+        return () => {
+            window.removeEventListener("profileUpdated", handleProfileUpdate);
+        };
     }, []);
 
     return (
@@ -627,35 +763,40 @@ const Navbar = () => {
 
                                     <div className="absolute right-0 mt-3 w-80 bg-white shadow-xl rounded-lg z-50 border border-gray-100">
 
-                                        {/* USER PROFILE HEADER */}
 
-<div className="flex items-center gap-3 px-4 py-3 border-b">
+                                        {/* CLICK PROFILE HEADER TO OPEN MY PROFILE PAGE */}
+                                        <Link
+                                            to="/my-profile"
+                                            onClick={handleNavigation}
+                                            className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 transition"
+                                        >
+                                            {user?.profileImage ? (
+                                                <img
+                                                    src={`http://localhost:5000${user.profileImage}`}
+                                                    alt="Profile"
+                                                    className="w-12 h-12 rounded-full object-cover"
+                                                />
+                                            ) : (
+                                                <FaUserCircle className="text-gray-500 text-4xl" />
+                                            )}
 
-    <div className="shrink-0">
-        {user?.profileImage ? (
-            <img
-                src={`http://localhost:5000${user.profileImage}`}
-                alt="Profile"
-                className="w-12 h-12 rounded-full object-cover border"
-            />
-        ) : (
-            <FaUserCircle className="text-gray-500 text-4xl" />
-        )}
-    </div>
+                                            <div className="flex-1 min-w-0">
+                                                <p className="font-semibold text-gray-900 text-sm">
+                                                    {user?.name || "My Account"}
+                                                </p>
 
-    <div className="flex-1 min-w-0">
+                                                <p className="text-gray-500 text-xs">
+                                                    {user?.email || user?.mobile || "Welcome"}
+                                                </p>
 
-        <p className="font-semibold text-gray-900 text-sm truncate">
-            {user?.name || "My Account"}
-        </p>
+                                                <p className="text-xs text-[#930035] mt-1">
+                                                    Click to edit profile
+                                                </p>
+                                            </div>
 
-        <p className="text-gray-500 text-xs truncate">
-            {user?.email || user?.mobile || "Welcome"}
-        </p>
+                                            <span className="text-gray-400">›</span>
+                                        </Link>
 
-    </div>
-
-</div>
                                         {/* ACCOUNT MENU ITEMS */}
 
                                         <div className="py-2">
@@ -750,310 +891,320 @@ const Navbar = () => {
                         {open ? "✕" : "☰"}
                     </button>
 
-                </div>
+                </div >
 
                 {/* MOBILE MENU */}
 
-                {open && (
+                {
+                    open && (
 
-                    <div className="lg:hidden bg-white border-t border-gray-200 shadow-md">
+                        <div className="lg:hidden bg-white border-t border-gray-200 shadow-md">
 
-                        <div className="flex flex-col px-5 py-4 gap-4">
+                            <div className="flex flex-col px-5 py-4 gap-4">
 
-                            {/* MOBILE SEARCH */}
+                                {/* MOBILE SEARCH */}
 
-                            <div className="sm:hidden relative">
-                                <div className="flex items-center border border-gray-300 rounded-lg px-3 h-11">
-                                    <FaSearch className="text-gray-400 mr-2" />
-                                    <input
-                                        type="text"
-                                        value={searchText}
-                                        onChange={(e) => {
-                                            setSearchText(e.target.value);
-                                            setShowFoodSuggestions(true);
-                                        }}
-                                        onFocus={() => setShowFoodSuggestions(true)}
-                                        placeholder={`Search ${searchItems[index]}`}
-                                        aria-label="Search food items"
-                                        className="flex-1 outline-none text-sm bg-transparent"
-                                    />
+                                <div className="sm:hidden relative">
+                                    <div className="flex items-center border border-gray-300 rounded-lg px-3 h-11">
+                                        <FaSearch className="text-gray-400 mr-2" />
+                                        <input
+                                            type="text"
+                                            value={searchText}
+                                            onChange={(e) => {
+                                                setSearchText(e.target.value);
+                                                setShowFoodSuggestions(true);
+                                            }}
+                                            onFocus={() => setShowFoodSuggestions(true)}
+                                            placeholder={`Search ${searchItems[index]}`}
+                                            aria-label="Search food items"
+                                            className="flex-1 outline-none text-sm bg-transparent"
+                                        />
+                                    </div>
+
+                                    {/* FOOD SUGGESTIONS DROPDOWN - MOBILE */}
+                                    {showFoodSuggestions && searchText.trim() && (
+                                        <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden max-h-80 overflow-y-auto">
+                                            {loadingFoods ? (
+                                                <p className="p-4 text-sm text-gray-500">
+                                                    Loading food items...
+                                                </p>
+                                            ) : filteredFoodSuggestions.length > 0 ? (
+                                                filteredFoodSuggestions.map((food) => (
+                                                    <button
+                                                        key={food._id}
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setSearchText(food.name);
+                                                            setShowFoodSuggestions(false);
+                                                            setOpen(false);
+                                                        }}
+                                                        className="w-full flex items-center gap-3 p-3 text-left hover:bg-gray-100"
+                                                    >
+                                                        <img
+                                                            src={food.image}
+                                                            alt={food.name}
+                                                            className="w-12 h-12 rounded-lg object-cover"
+                                                        />
+                                                        <div className="flex-1 min-w-0">
+                                                            <p className="text-sm font-semibold truncate">
+                                                                {food.name}
+                                                            </p>
+                                                            <p className="text-xs text-gray-500">
+                                                                {food.category}
+                                                            </p>
+                                                        </div>
+                                                        <span className="text-sm font-semibold text-[#930035]">
+                                                            ₹{food.price}
+                                                        </span>
+                                                    </button>
+                                                ))
+                                            ) : (
+                                                <p className="p-4 text-sm text-gray-500">
+                                                    No food items found.
+                                                </p>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
 
-                                {/* FOOD SUGGESTIONS DROPDOWN - MOBILE */}
-                                {showFoodSuggestions && searchText.trim() && (
-                                    <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden max-h-80 overflow-y-auto">
-                                        {loadingFoods ? (
-                                            <p className="p-4 text-sm text-gray-500">
-                                                Loading food items...
-                                            </p>
-                                        ) : filteredFoodSuggestions.length > 0 ? (
-                                            filteredFoodSuggestions.map((food) => (
-                                                <button
-                                                    key={food._id}
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setSearchText(food.name);
-                                                        setShowFoodSuggestions(false);
-                                                        setOpen(false);
-                                                    }}
-                                                    className="w-full flex items-center gap-3 p-3 text-left hover:bg-gray-100"
-                                                >
-                                                    <img
-                                                        src={food.image}
-                                                        alt={food.name}
-                                                        className="w-12 h-12 rounded-lg object-cover"
-                                                    />
-                                                    <div className="flex-1 min-w-0">
-                                                        <p className="text-sm font-semibold truncate">
-                                                            {food.name}
-                                                        </p>
-                                                        <p className="text-xs text-gray-500">
-                                                            {food.category}
-                                                        </p>
-                                                    </div>
-                                                    <span className="text-sm font-semibold text-[#930035]">
-                                                        ₹{food.price}
-                                                    </span>
-                                                </button>
-                                            ))
-                                        ) : (
-                                            <p className="p-4 text-sm text-gray-500">
-                                                No food items found.
-                                            </p>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
+                                {/* MOBILE LOCATION */}
 
-                            {/* MOBILE LOCATION */}
-
-                            <div className="xl:hidden">
-
-                                <button
-                                    type="button"
-                                    onClick={handleOpenLocation}
-                                    className="w-full flex items-center gap-2 border border-gray-300 rounded-lg px-3 h-11 text-left"
-                                >
-                                    <FaMapMarkerAlt className="text-[#930035]" />
-
-                                    <span className="text-sm text-gray-600 truncate">
-                                        {locationText || "Select delivery location"}
-                                    </span>
-                                </button>
-
-                            </div>
-
-                            <hr />
-
-                            {/* MOBILE NAVIGATION LINKS */}
-
-                            {navigationLinks.map((item) => (
-
-                                <Link
-                                    key={item.name}
-                                    to={item.path}
-                                    onClick={handleNavigation}
-                                    className="text-gray-700 font-medium hover:text-[#930035] transition"
-                                >
-                                    {item.name}
-                                </Link>
-
-                            ))}
-
-                            <hr />
-
-                            {/* MOBILE ACCOUNT */}
-
-                            {isLoggedIn ? (
-
-                                <div className="flex flex-col gap-3">
-
-                                    <div className="flex items-center gap-3">
-
-                                        <FaUserCircle className="text-gray-500 text-3xl" />
-
-                                        <div>
-
-                                            <p className="font-semibold text-sm">
-                                                My Account
-                                            </p>
-
-                                            <p className="text-gray-500 text-xs">
-                                                {localStorage.getItem("mobile") ||
-                                                    localStorage.getItem("email") ||
-                                                    "Welcome"}
-                                            </p>
-
-                                        </div>
-
-                                    </div>
-
-                                    {accountMenuItems.map(
-                                        (item, index) => (
-
-                                            <button
-                                                key={index}
-                                                type="button"
-                                                onClick={handleNavigation}
-                                                className="flex items-center gap-3 text-left text-sm text-gray-700 hover:text-[#930035]"
-                                            >
-
-                                                <span>
-                                                    {item.icon}
-                                                </span>
-
-                                                {item.label}
-
-                                            </button>
-                                        )
-                                    )}
+                                <div className="xl:hidden">
 
                                     <button
                                         type="button"
-                                        onClick={handleLogout}
-                                        className="text-left text-red-600 font-medium py-2"
+                                        onClick={handleOpenLocation}
+                                        className="w-full flex items-center gap-2 border border-gray-300 rounded-lg px-3 h-11 text-left"
                                     >
-                                        Logout
+                                        <FaMapMarkerAlt className="text-[#930035]" />
+
+                                        <span className="text-sm text-gray-600 truncate">
+                                            {locationText || "Select delivery location"}
+                                        </span>
                                     </button>
 
                                 </div>
 
-                            ) : (
+                                <hr />
 
-                                <button
-                                    type="button"
-                                    onClick={handleOpenLogin}
-                                    className="w-full h-11 rounded-lg bg-[#930035] text-white font-medium hover:bg-[#700029] transition"
-                                >
-                                    Login / Register
-                                </button>
+                                {/* MOBILE NAVIGATION LINKS */}
 
-                            )}
+                                {navigationLinks.map((item) => (
 
-                        </div>
+                                    <Link
+                                        key={item.name}
+                                        to={item.path}
+                                        onClick={handleNavigation}
+                                        className="text-gray-700 font-medium hover:text-[#930035] transition"
+                                    >
+                                        {item.name}
+                                    </Link>
 
-                    </div>
+                                ))}
 
-                )}
+                                <hr />
 
-            </nav>
+                                {/* MOBILE ACCOUNT */}
 
-            {/* LOCATION MODAL */}
+                                {isLoggedIn ? (
 
-            {showLocationModal && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4">
+                                    <div className="flex flex-col gap-3">
 
-                    <div className="relative w-full max-w-[600px] bg-white rounded-xl shadow-2xl p-6">
+                                        <Link
+                                            to="/my-profile"
+                                            onClick={handleNavigation}
+                                            className="flex items-center gap-3 text-left hover:bg-gray-50 rounded-lg p-2 transition"
+                                        >
+                                            {user?.profileImage ? (
+                                                <img
+                                                    src={`http://localhost:5000${user.profileImage}`}
+                                                    alt="Profile"
+                                                    className="w-10 h-10 rounded-full object-cover"
+                                                />
+                                            ) : (
+                                                <FaUserCircle className="text-gray-500 text-3xl" />
+                                            )}
+                                            <div className="min-w-0">
+                                                <p className="font-semibold text-sm truncate">
+                                                    {user?.name || "My Account"}
+                                                </p>
+                                                <p className="text-gray-500 text-xs truncate">
+                                                    {user?.email || user?.mobile || "Welcome"}
+                                                </p>
+                                                <p className="text-xs text-[#930035]">
+                                                    Click to edit profile
+                                                </p>
+                                            </div>
+                                        </Link>
+                                        {accountMenuItems.map(
+                                            (item, index) => (
 
-                        {/* CLOSE BUTTON */}
+                                                <button
+                                                    key={index}
+                                                    type="button"
+                                                    onClick={handleNavigation}
+                                                    className="flex items-center gap-3 text-left text-sm text-gray-700 hover:text-[#930035]"
+                                                >
 
-                        <button
-                            type="button"
-                            onClick={() => setShowLocationModal(false)}
-                            className="absolute top-3 right-4 text-2xl text-gray-500"
-                        >
-                            &times;
-                        </button>
+                                                    <span>
+                                                        {item.icon}
+                                                    </span>
 
-                        {/* TITLE */}
+                                                    {item.label}
 
-                        <h2 className="text-xl font-semibold text-gray-700 mb-6">
-                            Welcome to{" "}
-                            <span className="text-[#930035]">
-                                Delight Biryani
-                            </span>
-                        </h2>
+                                                </button>
+                                            )
+                                        )}
 
-                        {/* DESCRIPTION */}
+                                        <button
+                                            type="button"
+                                            onClick={handleLogout}
+                                            className="text-left text-red-600 font-medium py-2"
+                                        >
+                                            Logout
+                                        </button>
 
-                        <div className="flex items-center gap-4 mb-7">
-                            <FaMapMarkerAlt className="text-4xl text-[#930035]" />
-
-                            <p className="text-gray-600 text-sm md:text-base">
-                                Please provide your delivery location to see
-                                products available near you.
-                            </p>
-                        </div>
-
-                        {/* LOCATION OPTIONS */}
-
-                        <div className="flex flex-col sm:flex-row items-center gap-3">
-
-                            <button
-                                type="button"
-                                onClick={getLocation}
-                                disabled={loadingLocation}
-                                className="w-full sm:w-auto bg-[#930035] text-white px-5 py-3 rounded-lg text-sm font-medium disabled:opacity-50"
-                            >
-                                {loadingLocation ? "Detecting..." : "Detect my location"}
-                            </button>
-
-                            <span className="text-gray-400 text-sm">OR</span>
-
-                            <div className="relative w-full flex-1">
-
-                                <input
-                                    type="text"
-                                    value={locationSearch}
-                                    onChange={(e) => searchLocations(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Enter") {
-                                            e.preventDefault();
-
-                                            if (locationSuggestions.length > 0) {
-                                                const firstLocation = locationSuggestions[0];
-
-                                                setSelectedLocation(firstLocation);
-                                                setLocationSearch(firstLocation.display_name);
-                                                setLocationSuggestions([]);
-                                            }
-                                        }
-                                    }}
-                                    placeholder="Search delivery location"
-                                    className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-[#930035]"
-                                />
-
-                                {loadingSuggestions && (
-                                    <p className="text-sm text-gray-500 mt-2">
-                                        Searching locations...
-                                    </p>
-                                )}
-
-                                {locationSuggestions.length > 0 && (
-                                    <div className="absolute top-full left-0 w-full mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
-                                        {locationSuggestions.map((location) => (
-                                            <button
-                                                key={location.place_id}
-                                                type="button"
-                                                onClick={() => {
-                                                    setSelectedLocation(location);
-                                                    setLocationSearch(location.display_name);
-                                                    setLocationSuggestions([]);
-                                                }}
-                                                className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 border-b border-gray-100"
-                                            >
-                                                <FaMapMarkerAlt className="inline mr-2 text-[#930035]" />
-                                                {location.display_name}
-                                            </button>
-                                        ))}
                                     </div>
+
+                                ) : (
+
+                                    <button
+                                        type="button"
+                                        onClick={handleOpenLogin}
+                                        className="w-full h-11 rounded-lg bg-[#930035] text-white font-medium hover:bg-[#700029] transition"
+                                    >
+                                        Login / Register
+                                    </button>
+
                                 )}
 
                             </div>
+
                         </div>
-                        {/* CONFIRM LOCATION */}
 
-                        <button
-                            type="button"
-                            onClick={handleSaveLocation}
-                            className="mt-5 w-full bg-[#930035] text-white py-3 rounded-lg font-medium"
-                        >
-                            Confirm Location
-                        </button>
+                    )
+                }
 
+            </nav >
+
+            {/* LOCATION MODAL */}
+
+            {
+                showLocationModal && (
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4">
+
+                        <div className="relative w-full max-w-[600px] bg-white rounded-xl shadow-2xl p-6">
+
+                            {/* CLOSE BUTTON */}
+
+                            <button
+                                type="button"
+                                onClick={() => setShowLocationModal(false)}
+                                className="absolute top-3 right-4 text-2xl text-gray-500"
+                            >
+                                &times;
+                            </button>
+
+                            {/* TITLE */}
+
+                            <h2 className="text-xl font-semibold text-gray-700 mb-6">
+                                Welcome to{" "}
+                                <span className="text-[#930035]">
+                                    Delight Biryani
+                                </span>
+                            </h2>
+
+                            {/* DESCRIPTION */}
+
+                            <div className="flex items-center gap-4 mb-7">
+                                <FaMapMarkerAlt className="text-4xl text-[#930035]" />
+
+                                <p className="text-gray-600 text-sm md:text-base">
+                                    Please provide your delivery location to see
+                                    products available near you.
+                                </p>
+                            </div>
+
+                            {/* LOCATION OPTIONS */}
+
+                            <div className="flex flex-col sm:flex-row items-center gap-3">
+
+                                <button
+                                    type="button"
+                                    onClick={getLocation}
+                                    disabled={loadingLocation}
+                                    className="w-full sm:w-auto bg-[#930035] text-white px-5 py-3 rounded-lg text-sm font-medium disabled:opacity-50"
+                                >
+                                    {loadingLocation ? "Detecting..." : "Detect my location"}
+                                </button>
+
+                                <span className="text-gray-400 text-sm">OR</span>
+
+                                <div className="relative w-full flex-1">
+
+                                    <input
+                                        type="text"
+                                        value={locationSearch}
+                                        onChange={(e) => searchLocations(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter") {
+                                                e.preventDefault();
+
+                                                if (locationSuggestions.length > 0) {
+                                                    const firstLocation = locationSuggestions[0];
+
+                                                    setSelectedLocation(firstLocation);
+                                                    setLocationSearch(firstLocation.display_name);
+                                                    setLocationSuggestions([]);
+                                                }
+                                            }
+                                        }}
+                                        placeholder="Search delivery location"
+                                        className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-[#930035]"
+                                    />
+
+                                    {loadingSuggestions && (
+                                        <p className="text-sm text-gray-500 mt-2">
+                                            Searching locations...
+                                        </p>
+                                    )}
+
+                                    {locationSuggestions.length > 0 && (
+                                        <div className="absolute top-full left-0 w-full mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
+                                            {locationSuggestions.map((location) => (
+                                                <button
+                                                    key={location.place_id}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setSelectedLocation(location);
+                                                        setLocationSearch(location.display_name);
+                                                        setLocationSuggestions([]);
+                                                    }}
+                                                    className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 border-b border-gray-100"
+                                                >
+                                                    <FaMapMarkerAlt className="inline mr-2 text-[#930035]" />
+                                                    {location.display_name}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                </div>
+                            </div>
+                            {/* CONFIRM LOCATION */}
+
+                            <button
+                                type="button"
+                                onClick={handleSaveLocation}
+                                className="mt-5 w-full bg-[#930035] text-white py-3 rounded-lg font-medium"
+                            >
+                                Confirm Location
+                            </button>
+
+                        </div>
                     </div>
-                </div>
-            )}
+                )
+            }
 
             {/* LOGIN MODAL */}
 

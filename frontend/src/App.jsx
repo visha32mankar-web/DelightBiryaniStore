@@ -12,6 +12,8 @@ import ContactUs from "./pages/common/ContactUs";
 import Menu from "./pages/common/Menu";
 import Unsubscribe from "./pages/common/Unsubscribe";
 import ChatBot from "./components/ChatBot";
+import MyProfile from "./pages/user/MyProfile";
+
 
 const App = () => {
   const slides = [
@@ -27,12 +29,13 @@ const App = () => {
       <ChatBot />
       <main className="flex-grow bg-gray-100">
         <Routes>
-          <Route path="/"           element={<Home slides={slides} />} />
-          <Route path="/about"      element={<About />} />
-          <Route path="/menu"       element={<Menu />} />
-          <Route path="/feedback"   element={<Feedback />} />
-          <Route path="/contactus"  element={<ContactUs />} />
+          <Route path="/"            element={<Home slides={slides} />} />
+          <Route path="/about"       element={<About />} />
+          <Route path="/menu"        element={<Menu />} />
+          <Route path="/feedback"    element={<Feedback />} />
+          <Route path="/contactus"   element={<ContactUs />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
+          <Route path="/my-profile"  element={<MyProfile />} />
         </Routes>
       </main>
 
