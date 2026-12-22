@@ -48,10 +48,8 @@ const safeUser = (user) => ({
     updatedAt: user.updatedAt,
 });
 
-// -----------------------------------------------------------------------------
 // SEND OTP
 // POST /api/auth/send-otp
-// -----------------------------------------------------------------------------
 exports.sendOTP = async (req, res) => {
     try {
         const mobile = normalizeMobile(req.body.mobile);
@@ -124,10 +122,8 @@ exports.sendOTP = async (req, res) => {
     }
 };
 
-// -----------------------------------------------------------------------------
 // VERIFY OTP / MOBILE LOGIN
 // POST /api/auth/verify-otp
-// -----------------------------------------------------------------------------
 exports.verifyOTP = async (req, res) => {
     try {
         const mobile = normalizeMobile(req.body.mobile);
@@ -201,10 +197,9 @@ exports.verifyOTP = async (req, res) => {
     }
 };
 
-// -----------------------------------------------------------------------------
 // REGISTER WITH EMAIL
 // POST /api/auth/register-email
-// -----------------------------------------------------------------------------
+
 exports.registerWithEmail = async (req, res) => {
     try {
         const name = String(req.body.name || "").trim();
@@ -254,14 +249,19 @@ exports.registerWithEmail = async (req, res) => {
             });
         }
 
+        // Hash password securely
+        const hashedPassword = await bcrypt.hash(password, 10);
+        // const user = await User.create(newUser);
+
         const newUser = {
             name,
             email,
-            password,
+            password: hashedPassword,
             role: "user",
+            isEmailVerified: false,
         };
 
-        if (mobile) newUser.mobile = mobile;
+        if (mobile) { newUser.mobile = mobile; }
 
         // User model hashes password in its pre-save hook.
         const user = await User.create(newUser);
@@ -288,10 +288,9 @@ exports.registerWithEmail = async (req, res) => {
     }
 };
 
-// -----------------------------------------------------------------------------
 // LOGIN WITH EMAIL
 // POST /api/auth/login-email
-// -----------------------------------------------------------------------------
+
 exports.loginWithEmail = async (req, res) => {
     try {
         const email = String(req.body.email || "").trim().toLowerCase();
@@ -341,10 +340,8 @@ exports.loginWithEmail = async (req, res) => {
     }
 };
 
-// -----------------------------------------------------------------------------
 // GET LOGGED-IN USER PROFILE
 // GET /api/auth/profile
-// -----------------------------------------------------------------------------
 exports.getMyProfile = async (req, res) => {
     try {
         const user = await User.findById(req.user.id).select(
@@ -372,11 +369,11 @@ exports.getMyProfile = async (req, res) => {
     }
 };
 
-// -----------------------------------------------------------------------------
+
 // UPDATE LOGGED-IN USER PROFILE
 // PUT /api/auth/profile
 // Route must use upload.single("profileImage").
-// -----------------------------------------------------------------------------
+
 exports.updateMyProfile = async (req, res) => {
     try {
         const user = await User.findById(req.user.id);

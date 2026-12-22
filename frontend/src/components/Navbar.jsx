@@ -1207,12 +1207,13 @@ const Navbar = () => {
             }
 
             {/* LOGIN MODAL */}
+            {openLogin && (
+                <LoginModal
+                    handleClose={() => setOpenLogin(false)}
+                    onLoginSuccess={handleLoginSuccess}
+                />
+            )}
 
-            <LoginModal
-                isOpen={openLogin}
-                onClose={() => setOpenLogin(false)}
-                onLoginSuccess={handleLoginSuccess}
-            />
 
         </>
     );

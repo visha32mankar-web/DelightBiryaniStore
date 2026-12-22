@@ -1,96 +1,77 @@
-
 import API from "./api";
 
-// const API = "http://localhost:5000/api/auth";
-
-// export const sendOTP = (mobile) => {
-//   return axios.post(`${API}/send-otp`, { mobile });
-// }
-
+// SEND MOBILE OTP
 export const sendOTP = async (mobile) => {
   try {
-    const response = await API.post(
-      "/auth/send-otp",{ 
-        mobile 
-      }
-    );
+    const response = await API.post("/auth/send-otp", { mobile });
 
-      // For development Testing only
     if (response.data.otp) {
       console.log("Your Test OTP:", response.data.otp);
     }
 
     return response.data;
-
   } catch (error) {
-    console.error(
-      "Send OTP Error:",
-       error.response?.data || error.message
-      );
-
+    console.error("Send OTP Error:", error.response?.data || error.message);
     throw error;
   }
 };
 
+// SAVE AUTHENTICATED USER
+const saveAuthData = (data) => {
+  if (data.token) {
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("role", data.role || "user");
+  }
 
-//for verify otp
+  if (data.user) {
+    localStorage.setItem("user", JSON.stringify(data.user));
+    localStorage.setItem("name", data.user.name || "");
+    localStorage.setItem("email", data.user.email || "");
+    localStorage.setItem("mobile", data.user.mobile || "");
+  }
+
+  window.dispatchEvent(new Event("authChanged"));
+};
+
+// VERIFY MOBILE OTP
 export const verifyOTP = async (mobile, otp) => {
-  try{
-    const response = await API.post("/auth/verify-otp",{
+  try {
+    const response = await API.post("/auth/verify-otp", {
       mobile,
       otp,
     });
 
-    if(response.data.token){
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("role",response.data.role);
-    }
+    saveAuthData(response.data);
     return response.data;
-  }catch(error){
-    console.log(
-      "Verify OTP Error:",
-      error.response?.data || error.message
-    );
+  } catch (error) {
+    console.error("Verify OTP Error:", error.response?.data || error.message);
     throw error;
   }
 };
 
 // REGISTER WITH EMAIL
 export const registerWithEmail = async (userData) => {
-    const response = await API.post(
-      "/auth/register-email",
-        userData 
-      );
+  try {
+    const response = await API.post("/auth/register-email", userData);
     return response.data;
-  } 
-
-// LOGIN WITH EMAIL
-export const loginWithEmail = async (email, password) => {
-  try{
-    const response = await API.post(
-      "/auth/login-email",
-      {
-      email, 
-      password,
-    }
-  );
-
-    if(response.data.token){
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("role",response.data.role);
-    }
-    return response.data;
-  }catch(error){
-    console.log(
-      "Login Error:",
-      error.response?.data || error.message
-    );
+  } catch (error) {
+    console.error("Registration Error:", error.response?.data || error.message);
     throw error;
   }
 };
 
+// LOGIN WITH EMAIL
+export const loginWithEmail = async (email, password) => {
+  try {
+    const response = await API.post("/auth/login-email", {
+      email,
+      password,
+    });
 
-// export const loginWithEmail = (email, password) =>{
-//   return axios.post(`${API}`)
-// }
-
+    saveAuthData(response.data);
+    return response.data;
+  } catch (error) {
+    console.error("Login Error:", error.response?.data || error.message);
+    throw error;
+  }
+};
