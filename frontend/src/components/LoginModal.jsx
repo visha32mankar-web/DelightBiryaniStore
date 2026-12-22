@@ -57,6 +57,7 @@ const LoginModal = ({ handleClose, onLoginSuccess }) => {
   const [loading, setLoading] = useState(false);
 
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+  const [showRegisterSuccess, setShowRegisterSuccess] = useState(false);
 
   // EMAIL LOGIN
   const handleEmailLogin = async (e) => {
@@ -72,7 +73,11 @@ const LoginModal = ({ handleClose, onLoginSuccess }) => {
       }
 
       await loginWithEmail(email.trim(), password);
-      setShowSuccessPopup(true);
+
+      // Update Navbar immediately after successful email login.
+      if (onLoginSuccess) {
+        await onLoginSuccess();
+      }
 
     } catch (error) {
       setError(
@@ -114,7 +119,8 @@ const LoginModal = ({ handleClose, onLoginSuccess }) => {
         password,
       });
 
-      alert(response.message || "Registration successful!");
+      // alert(response.message || "Registration successful!");
+      setShowRegisterSuccess(true);
 
       setActivePage("login");
       setLoginType("email");
@@ -172,7 +178,11 @@ const LoginModal = ({ handleClose, onLoginSuccess }) => {
       }
 
       await verifyOTP(mobile, otp);
-      setShowSuccessPopup(true);
+
+      // Update Navbar immediately after successful OTP login.
+      if (onLoginSuccess) {
+        await onLoginSuccess();
+      }
 
     } catch (error) {
       setError(
@@ -250,8 +260,8 @@ const LoginModal = ({ handleClose, onLoginSuccess }) => {
                     setError("");
                   }}
                   className={`px-6 py-2 font-medium ${loginType === "phone"
-                      ? "border-b-2 border-black text-black"
-                      : "text-gray-400"
+                    ? "border-b-2 border-black text-black"
+                    : "text-gray-400"
                     }`}
                 >
                   Phone
@@ -264,8 +274,8 @@ const LoginModal = ({ handleClose, onLoginSuccess }) => {
                     setError("");
                   }}
                   className={`px-6 py-2 font-medium ${loginType === "email"
-                      ? "border-b-2 border-black text-black"
-                      : "text-gray-400"
+                    ? "border-b-2 border-black text-black"
+                    : "text-gray-400"
                     }`}
                 >
                   Email
@@ -659,39 +669,45 @@ const LoginModal = ({ handleClose, onLoginSuccess }) => {
 
 
         {/* ================= LOGIN SUCCESS POPUP ================= */}
-        {showSuccessPopup && (
+        {/* REGISTRATION SUCCESS POPUP */}
+        {showRegisterSuccess && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+            className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-4"
           >
             <div className="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-7 text-center">
+
               <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-4xl font-bold">
                 ✓
               </div>
 
               <h2 className="text-2xl font-bold text-gray-800 mb-2">
-                Login Successful!
+                Registration Successful!
               </h2>
 
               <p className="text-gray-500 mb-6">
-                Welcome back to Delight Biryani!
+                Your account has been created successfully.
+                Please login to continue.
               </p>
 
               <button
                 type="button"
-                onClick={async () => {
-                  setShowSuccessPopup(false);
+                onClick={() => {
+                  setShowRegisterSuccess(false);
 
-                  if (onLoginSuccess) {
-                    await onLoginSuccess();
-                  }
+                  setActivePage("login");
+                  setLoginType("email");
 
-                  handleClose();
+                  setPassword("");
+                  setConfirmPassword("");
+                  setEmail(email);
+                  setError("");
                 }}
                 className="w-full bg-[#990033] hover:bg-[#7a0029] text-white py-3 rounded-lg font-semibold transition"
               >
-                Continue
+                Go to Login
               </button>
+
             </div>
           </div>
         )}
