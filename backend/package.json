@@ -18,6 +18,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.2.1",
     "multer": "^2.5.0",
+    "nodemailer": "^11.1.0",
     "twilio": "^5.12.2"
   },
   "devDependencies": {

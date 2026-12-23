@@ -1,3 +1,4 @@
+import { useCart } from "../../context/CartContext";
 import React, { useRef, useState, useMemo } from "react";
 
 import {
@@ -8,16 +9,13 @@ import {
   FaChevronRight,
   FaSearch,
   FaFilter,
-  FaPlus,
-  FaMinus,
   FaCrown,
   FaFire,
   FaUtensils,
 } from "react-icons/fa";
 
-// ==========================================
+
 // CATEGORY DATA
-// ==========================================
 
 const tiers = [
   {
@@ -70,9 +68,7 @@ const tiers = [
   },
 ];
 
-// ==========================================
 // FOOD DATA
-// ==========================================
 
 const dishes = [
   {
@@ -190,57 +186,57 @@ const dishes = [
     rating: 4.5,
   },
 
-{
-  id: 33,
-  name: "Manchurian Roll",
-  category: "rolls",
-  type: "veg",
-  price: 100,
-  desc: "Spicy Manchurian balls wrapped in a soft roll",
-  image: "/images/menu/rolls/manchurian.png",
-  rating: 4.7,
-  badge: "Popular",
-},
+  {
+    id: 33,
+    name: "Manchurian Roll",
+    category: "rolls",
+    type: "veg",
+    price: 100,
+    desc: "Spicy Manchurian balls wrapped in a soft roll",
+    image: "/images/menu/rolls/manchurian.png",
+    rating: 4.7,
+    badge: "Popular",
+  },
 
-{
-  id: 34,
-  name: "Mutton Roll",
-  category: "rolls",
-  type: "nonveg",
-  price: 150,
-  desc: "Juicy and spicy mutton filling wrapped in a roll",
-  image: "/images/menu/rolls/muttonRoll.png",
-  rating: 4.8,
-  badge: "Bestseller",
-},
+  {
+    id: 34,
+    name: "Mutton Roll",
+    category: "rolls",
+    type: "nonveg",
+    price: 150,
+    desc: "Juicy and spicy mutton filling wrapped in a roll",
+    image: "/images/menu/rolls/muttonRoll.png",
+    rating: 4.8,
+    badge: "Bestseller",
+  },
 
-{
-  id: 35,
-  name: "Paneer Roll",
-  category: "rolls",
-  type: "veg",
-  price: 120,
-  desc: "Delicious grilled paneer with fresh vegetables",
-  image: "/images/menu/rolls/panner.png",
-  rating: 4.7,
-  badge: "Popular",
-},
+  {
+    id: 35,
+    name: "Paneer Roll",
+    category: "rolls",
+    type: "veg",
+    price: 120,
+    desc: "Delicious grilled paneer with fresh vegetables",
+    image: "/images/menu/rolls/panner.png",
+    rating: 4.7,
+    badge: "Popular",
+  },
 
-{
-  id: 36,
-  name: "Soya Roll",
-  category: "rolls",
-  type: "veg",
-  price: 100,
-  desc: "Spicy soya chunks with fresh vegetables and sauces",
-  image: "/images/menu/rolls/soya.png",
-  rating: 4.6,
-},
+  {
+    id: 36,
+    name: "Soya Roll",
+    category: "rolls",
+    type: "veg",
+    price: 100,
+    desc: "Spicy soya chunks with fresh vegetables and sauces",
+    image: "/images/menu/rolls/soya.png",
+    rating: 4.6,
+  },
 
 
-  // ==========================================
+
   // SWEETS & DESSERTS
-  // ==========================================
+
 
   {
     id: 14,
@@ -326,202 +322,209 @@ const dishes = [
     image: "/images/menu/desserts/fruitCusturd.png",
     rating: 4.7,
   },
-  // ==========================================
-// SOFT DRINKS & JUICES
-// ==========================================
 
-{
-  id: 22,
-  name: "Grapes Juice",
-  category: "juice",
-  type: "veg",
-  price: 100,
-  desc: "Fresh and refreshing grapes juice",
-  image: "/images/menu/softDrinks/grapes.png",
-  rating: 4.6,
-},
+  // SOFT DRINKS & JUICES
 
-{
-  id: 23,
-  name: "Jeera Soda",
-  category: "softdrinks",
-  type: "veg",
-  price: 50,
-  desc: "Refreshing fizzy jeera soda",
-  image: "/images/menu/softDrinks/jiraSoda.png",
-  rating: 4.5,
-},
 
-{
-  id: 24,
-  name: "Limca",
-  category: "softdrinks",
-  type: "veg",
-  price: 40,
-  desc: "Chilled lemon and lime drink",
-  image: "/images/menu/softDrinks/limca.png",
-  rating: 4.4,
-},
+  {
+    id: 22,
+    name: "Grapes Juice",
+    category: "juice",
+    type: "veg",
+    price: 100,
+    desc: "Fresh and refreshing grapes juice",
+    image: "/images/menu/softDrinks/grapes.png",
+    rating: 4.6,
+  },
 
-{
-  id: 25,
-  name: "Maaza",
-  category: "softdrinks",
-  type: "veg",
-  price: 40,
-  desc: "Refreshing mango drink",
-  image: "/images/menu/softDrinks/maaza.png",
-  rating: 4.6,
-},
+  {
+    id: 23,
+    name: "Jeera Soda",
+    category: "softdrinks",
+    type: "veg",
+    price: 50,
+    desc: "Refreshing fizzy jeera soda",
+    image: "/images/menu/softDrinks/jiraSoda.png",
+    rating: 4.5,
+  },
 
-{
-  id: 26,
-  name: "Fresh Orange Drink",
-  category: "juice",
-  type: "veg",
-  price: 90,
-  desc: "Refreshing orange-flavoured drink",
-  image: "/images/menu/softDrinks/orangeDrink.png",
-  rating: 4.5,
-},
+  {
+    id: 24,
+    name: "Limca",
+    category: "softdrinks",
+    type: "veg",
+    price: 40,
+    desc: "Chilled lemon and lime drink",
+    image: "/images/menu/softDrinks/limca.png",
+    rating: 4.4,
+  },
 
-{
-  id: 27,
-  name: "Red Bull",
-  category: "softdrinks",
-  type: "veg",
-  price: 125,
-  desc: "Chilled energy drink",
-  image: "/images/menu/softDrinks/resBull.png",
-  rating: 4.4,
-},
+  {
+    id: 25,
+    name: "Maaza",
+    category: "softdrinks",
+    type: "veg",
+    price: 40,
+    desc: "Refreshing mango drink",
+    image: "/images/menu/softDrinks/maaza.png",
+    rating: 4.6,
+  },
 
-{
-  id: 28,
-  name: "Slice",
-  category: "softdrinks",
-  type: "veg",
-  price: 40,
-  desc: "Thick and delicious mango drink",
-  image: "/images/menu/softDrinks/slice.png",
-  rating: 4.5,
-},
+  {
+    id: 26,
+    name: "Fresh Orange Drink",
+    category: "juice",
+    type: "veg",
+    price: 90,
+    desc: "Refreshing orange-flavoured drink",
+    image: "/images/menu/softDrinks/orangeDrink.png",
+    rating: 4.5,
+  },
 
-{
-  id: 29,
-  name: "Sprite",
-  category: "softdrinks",
-  type: "veg",
-  price: 40,
-  desc: "Chilled lemon-lime soft drink",
-  image: "/images/menu/softDrinks/sprite.png",
-  rating: 4.5,
-},
+  {
+    id: 27,
+    name: "Red Bull",
+    category: "softdrinks",
+    type: "veg",
+    price: 125,
+    desc: "Chilled energy drink",
+    image: "/images/menu/softDrinks/resBull.png",
+    rating: 4.4,
+  },
 
-{
-  id: 30,
-  name: "Sting",
-  category: "softdrinks",
-  type: "veg",
-  price: 25,
-  desc: "Refreshing energy drink",
-  image: "/images/menu/softDrinks/sting.png",
-  rating: 4.3,
-},
+  {
+    id: 28,
+    name: "Slice",
+    category: "softdrinks",
+    type: "veg",
+    price: 40,
+    desc: "Thick and delicious mango drink",
+    image: "/images/menu/softDrinks/slice.png",
+    rating: 4.5,
+  },
 
-{
-  id: 31,
-  name: "Taak",
-  category: "softdrinks",
-  type: "veg",
-  price: 40,
-  desc: "Traditional refreshing buttermilk",
-  image: "/images/menu/softDrinks/taak.png",
-  rating: 4.7,
-},
+  {
+    id: 29,
+    name: "Sprite",
+    category: "softdrinks",
+    type: "veg",
+    price: 40,
+    desc: "Chilled lemon-lime soft drink",
+    image: "/images/menu/softDrinks/sprite.png",
+    rating: 4.5,
+  },
 
-{
-  id: 32,
-  name: "Watermelon Juice",
-  category: "juice",
-  type: "veg",
-  price: 80,
-  desc: "Fresh watermelon juice",
-  image: "/images/menu/softDrinks/watermelon.png",
-  rating: 4.6,
-},
+  {
+    id: 30,
+    name: "Sting",
+    category: "softdrinks",
+    type: "veg",
+    price: 25,
+    desc: "Refreshing energy drink",
+    image: "/images/menu/softDrinks/sting.png",
+    rating: 4.3,
+  },
 
-// ==========================================
-// NON-VEG BIRYANI
-// ==========================================
+  {
+    id: 31,
+    name: "Taak",
+    category: "softdrinks",
+    type: "veg",
+    price: 40,
+    desc: "Traditional refreshing buttermilk",
+    image: "/images/menu/softDrinks/taak.png",
+    rating: 4.7,
+  },
 
-{
-  id: 37,
-  name: "Egg Biryani",
-  category: "nonveg",
-  type: "nonveg",
-  price: 180,
-  desc: "Flavorful aromatic biryani served with boiled eggs",
-  image: "/images/menu/nonvegBiryani/eggBiryani.png",
-  rating: 4.6,
-  badge: "Popular",
-},
+  {
+    id: 32,
+    name: "Watermelon Juice",
+    category: "juice",
+    type: "veg",
+    price: 80,
+    desc: "Fresh watermelon juice",
+    image: "/images/menu/softDrinks/watermelon.png",
+    rating: 4.6,
+  },
 
-{
-  id: 38,
-  name: "Hyderabadi Biryani",
-  category: "nonveg",
-  type: "nonveg",
-  price: 280,
-  desc: "Authentic Hyderabadi dum biryani with rich spices",
-  image: "/images/menu/nonvegBiryani/hydrabadiBiryani.png",
-  rating: 4.9,
-  badge: "Bestseller",
-},
 
-{
-  id: 39,
-  name: "Lakhnawi Biryani",
-  category: "nonveg",
-  type: "nonveg",
-  price: 300,
-  desc: "Traditional aromatic Lakhnawi biryani",
-  image: "/images/menu/nonvegBiryani/lakhnawi.png",
-  rating: 4.7,
-  badge: "Special",
-},
+  // NON-VEG BIRYANI
 
-{
-  id: 40,
-  name: "Prawns Biryani",
-  category: "nonveg",
-  type: "nonveg",
-  price: 320,
-  desc: "Delicious spicy prawns cooked with aromatic basmati rice",
-  image: "/images/menu/nonvegBiryani/prawns.png",
-  rating: 4.8,
-  badge: "Popular",
-},
 
-{
-  id: 41,
-  name: "Tandoori Biryani",
-  category: "nonveg",
-  type: "nonveg",
-  price: 290,
-  desc: "Smoky tandoori chicken served with flavorful biryani rice",
-  image: "/images/menu/nonvegBiryani/tandooriBiryani.png",
-  rating: 4.8,
-  badge: "Bestseller",
-},
+  {
+    id: 37,
+    name: "Egg Biryani",
+    category: "nonveg",
+    type: "nonveg",
+    price: 180,
+    desc: "Flavorful aromatic biryani served with boiled eggs",
+    image: "/images/menu/nonvegBiryani/eggBiryani.png",
+    rating: 4.6,
+    badge: "Popular",
+  },
+
+  {
+    id: 38,
+    name: "Hyderabadi Biryani",
+    category: "nonveg",
+    type: "nonveg",
+    price: 280,
+    desc: "Authentic Hyderabadi dum biryani with rich spices",
+    image: "/images/menu/nonvegBiryani/hydrabadiBiryani.png",
+    rating: 4.9,
+    badge: "Bestseller",
+  },
+
+  {
+    id: 39,
+    name: "Lakhnawi Biryani",
+    category: "nonveg",
+    type: "nonveg",
+    price: 300,
+    desc: "Traditional aromatic Lakhnawi biryani",
+    image: "/images/menu/nonvegBiryani/lakhnawi.png",
+    rating: 4.7,
+    badge: "Special",
+  },
+
+  {
+    id: 40,
+    name: "Prawns Biryani",
+    category: "nonveg",
+    type: "nonveg",
+    price: 320,
+    desc: "Delicious spicy prawns cooked with aromatic basmati rice",
+    image: "/images/menu/nonvegBiryani/prawns.png",
+    rating: 4.8,
+    badge: "Popular",
+  },
+
+  {
+    id: 41,
+    name: "Tandoori Biryani",
+    category: "nonveg",
+    type: "nonveg",
+    price: 290,
+    desc: "Smoky tandoori chicken served with flavorful biryani rice",
+    image: "/images/menu/nonvegBiryani/tandooriBiryani.png",
+    rating: 4.8,
+    badge: "Bestseller",
+  },
 ];
 
-// ==========================================
 // MAIN COMPONENT
-// ==========================================
 
 const Menu = () => {
   const scrollRef = useRef(null);
+
+  // Shared cart state used by Menu, Wishlist and Cart pages
+  const {
+    cartItems,
+    addToCart,
+    changeQuantity,
+    cartCount,
+    cartTotal,
+  } = useCart();
 
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [foodType, setFoodType] = useState("all");
@@ -531,12 +534,8 @@ const Menu = () => {
   const [ratingOnly, setRatingOnly] = useState(false);
 
   const [wishlist, setWishlist] = useState([]);
-  const [quantities, setQuantities] = useState({});
-  const [cart, setCart] = useState({});
 
-  // ==========================================
   // HORIZONTAL CATEGORY SCROLLING
-  // ==========================================
 
   const scrollLeft = () => {
     scrollRef.current?.scrollBy({
@@ -552,9 +551,8 @@ const Menu = () => {
     });
   };
 
-  // ==========================================
+
   // WISHLIST
-  // ==========================================
 
   const toggleWishlist = (id) => {
     setWishlist((prev) =>
@@ -564,38 +562,9 @@ const Menu = () => {
     );
   };
 
-  // ==========================================
-  // QUANTITY
-  // ==========================================
 
-  const changeQuantity = (id, amount) => {
-    setQuantities((prev) => ({
-      ...prev,
-      [id]: Math.max(1, (prev[id] || 1) + amount),
-    }));
-  };
-
-  // ==========================================
-  // ADD TO CART
-  // ==========================================
-
-  const addToCart = (item) => {
-    const quantity = quantities[item.id] || 1;
-
-    setCart((prev) => ({
-      ...prev,
-      [item.id]: (prev[item.id] || 0) + quantity,
-    }));
-
-    setQuantities((prev) => ({
-      ...prev,
-      [item.id]: 1,
-    }));
-  };
-
-  // ==========================================
   // FILTER AND SORT
-  // ==========================================
+
 
   const filteredDishes = useMemo(() => {
     let result = dishes.filter((item) => {
@@ -650,24 +619,9 @@ const Menu = () => {
     ratingOnly,
   ]);
 
-  // ==========================================
-  // CART TOTAL
-  // ==========================================
 
-  const cartCount = Object.values(cart).reduce(
-    (total, quantity) => total + quantity,
-    0
-  );
-
-  const cartTotal = dishes.reduce(
-    (total, item) =>
-      total + item.price * (cart[item.id] || 0),
-    0
-  );
-
-  // ==========================================
   // RESET FILTERS
-  // ==========================================
+
 
   const resetFilters = () => {
     setSelectedCategory("all");
@@ -678,9 +632,9 @@ const Menu = () => {
     setRatingOnly(false);
   };
 
-  // ==========================================
+
   // JSX
-  // ==========================================
+
 
   return (
     <section className="min-h-screen bg-[#fffaf7] pb-28">
@@ -746,11 +700,10 @@ const Menu = () => {
                         rounded-2xl flex flex-col
                         items-center justify-center gap-3
                         snap-start transition-all duration-300
-                        ${
-                          selectedCategory === "all"
-                            ? "border-2 border-[#930035] bg-pink-50 shadow-lg"
-                            : "border border-gray-200 bg-white hover:border-[#930035]"
-                        }`}
+                        ${selectedCategory === "all"
+                ? "border-2 border-[#930035] bg-pink-50 shadow-lg"
+                : "border border-gray-200 bg-white hover:border-[#930035]"
+              }`}
           >
             <img
               src="/images/menu/allImg.png"
@@ -778,11 +731,10 @@ const Menu = () => {
                           flex flex-col items-center
                           justify-center gap-2 snap-start
                           transition-all duration-300
-                          ${
-                            selectedCategory === tier.key
-                              ? "border-2 border-[#930035] bg-pink-50 shadow-lg"
-                              : "border border-gray-200 bg-white hover:border-[#930035]"
-                          }`}
+                          ${selectedCategory === tier.key
+                  ? "border-2 border-[#930035] bg-pink-50 shadow-lg"
+                  : "border border-gray-200 bg-white hover:border-[#930035]"
+                }`}
             >
 
               <div className="w-24 h-24 rounded-full overflow-hidden">
@@ -860,11 +812,10 @@ const Menu = () => {
                 onClick={() => setFoodType(filter.value)}
                 className={`px-5 py-2 rounded-full text-sm font-semibold
                             transition-all
-                            ${
-                              foodType === filter.value
-                                ? "bg-[#930035] text-white"
-                                : "border border-gray-200 hover:border-[#930035]"
-                            }`}
+                            ${foodType === filter.value
+                    ? "bg-[#930035] text-white"
+                    : "border border-gray-200 hover:border-[#930035]"
+                  }`}
               >
                 {filter.label}
               </button>
@@ -1085,11 +1036,10 @@ const Menu = () => {
                   className={`absolute top-3 left-3
                               px-3 py-1 rounded-full
                               text-xs font-bold text-white
-                              ${
-                                item.type === "veg"
-                                  ? "bg-green-600"
-                                  : "bg-red-600"
-                              }`}
+                              ${item.type === "veg"
+                      ? "bg-green-600"
+                      : "bg-red-600"
+                    }`}
                 >
                   {item.type === "veg" ? "Veg" : "Non-Veg"}
                 </span>
@@ -1167,66 +1117,52 @@ const Menu = () => {
                 </p>
 
 
-                {/* PRICE AND QUANTITY */}
-
-                <div className="flex justify-between items-center mt-4">
-
+                {/* PRICE */}
+                <div className="mt-4">
                   <span className="text-xl font-extrabold text-gray-900">
                     ₹{item.price}
                   </span>
+                </div>
 
-                  <div className="flex items-center border
-                                  border-pink-200 rounded-xl overflow-hidden">
+                {/* ADD TO CART */}
+                {/* DYNAMIC ORDER NOW BUTTON */}
 
+                {!cartItems[item.id] ? (
+                  <button
+                    type="button"
+                    onClick={() => addToCart(item)}
+                    className="w-full mt-4 bg-[#99003d] text-white px-5 py-3
+                               rounded-lg font-semibold hover:bg-[#76002e]
+                               transition-colors"
+                  >
+                    Order Now
+                  </button>
+                ) : (
+                  <div className="w-full mt-4 flex items-center justify-between
+                                  bg-green-700 text-white rounded-lg">
                     <button
                       type="button"
                       onClick={() => changeQuantity(item.id, -1)}
-                      className="w-9 h-9 flex items-center
-                                 justify-center text-[#930035]
-                                 hover:bg-pink-50"
+                      aria-label={`Decrease ${item.name} quantity`}
+                      className="px-5 py-3 font-bold text-xl"
                     >
-                      <FaMinus size={10} />
+                      −
                     </button>
 
-                    <span className="w-8 text-center font-semibold text-sm">
-                      {quantities[item.id] || 1}
+                    <span className="font-bold">
+                      {cartItems[item.id].quantity}
                     </span>
 
                     <button
                       type="button"
                       onClick={() => changeQuantity(item.id, 1)}
-                      className="w-9 h-9 flex items-center
-                                 justify-center text-[#930035]
-                                 hover:bg-pink-50"
+                      aria-label={`Increase ${item.name} quantity`}
+                      className="px-5 py-3 font-bold text-xl"
                     >
-                      <FaPlus size={10} />
+                      +
                     </button>
-
                   </div>
-
-                </div>
-
-
-                {/* ADD TO CART */}
-
-                <button
-                  type="button"
-                  onClick={() => addToCart(item)}
-                  className="w-full mt-5 bg-[#930035]
-                             text-white py-3 rounded-xl
-                             flex items-center justify-center
-                             gap-2 font-semibold
-                             hover:bg-[#FFB600]
-                             hover:text-[#930035]
-                             transition-all duration-300
-                             active:scale-95"
-                >
-
-                  <FaShoppingCart />
-
-                  Add to Cart
-
-                </button>
+                )}
 
               </div>
 

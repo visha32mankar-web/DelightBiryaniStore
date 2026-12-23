@@ -13,6 +13,8 @@ import Menu from "./pages/common/Menu";
 import Unsubscribe from "./pages/common/Unsubscribe";
 import ChatBot from "./components/ChatBot";
 import MyProfile from "./pages/user/MyProfile";
+import Wallet from "./components/Wallet";
+import Wishlist from "./components/Wishlist";
 
 
 const App = () => {
@@ -36,6 +38,8 @@ const App = () => {
           <Route path="/contactus"   element={<ContactUs />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           <Route path="/my-profile"  element={<MyProfile />} />
+          <Route path="/wishlist"      element={<Wishlist />} />
+          <Route path="/wallet"      element={<Wallet />} />
         </Routes>
       </main>
 

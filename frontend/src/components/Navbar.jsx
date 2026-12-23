@@ -873,13 +873,18 @@ const Navbar = () => {
 
 
                     {/* WALLET ICON */}
-                    <button
-                        type="button"
-                        aria-label="Wallet"
-                        className="hidden md:flex m-1 p-2 rounded-full text-[var(--color-primary)] hover:bg-[var(--color-secondary)]/10 hover:scale-110 transition duration-200"
+                    {/* WALLET ICON */}
+                    <Link
+                        to="/wallet"
+                        aria-label="My Wallet"
+                        title="My Wallet"
+                        className="hidden md:flex m-1 p-2 rounded-full
+    text-[var(--color-primary)]
+    hover:bg-[var(--color-secondary)]/10
+    hover:scale-110 transition duration-200"
                     >
                         <FaWallet size={25} />
-                    </button>
+                    </Link>
 
                     {/* MOBILE MENU BUTTON */}
                     <button
