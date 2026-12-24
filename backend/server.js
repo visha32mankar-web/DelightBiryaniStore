@@ -15,6 +15,7 @@ const foodRoutes = require("./routes/foodRoutes");
 
 const chatRoutes =require("./routes/chatRoutes");
 const feedbackRoutes = require("./routes/feedbackRoutes");
+const orderRoutes = require("./routes/orderRoutes");
 
 //middlware
 app.use(cors());
@@ -26,6 +27,7 @@ app.use("/api/admin",adminRoutes);
 app.use("/api/foods", foodRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/feedback", feedbackRoutes);
+app.use("/api/orders", orderRoutes);
 
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 

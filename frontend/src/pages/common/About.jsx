@@ -58,7 +58,6 @@ const About = () => {
     <div className="min-h-screen bg-[#fffdf9] overflow-hidden">
 
       {/* ================= HERO BANNER ================= */}
-
       <section
         className="relative w-full h-[220px] sm:h-[280px] md:h-[350px] lg:h-[420px]"
         style={{
@@ -72,20 +71,15 @@ const About = () => {
 
 
       {/* ================= OUR STORY & MISSION ================= */}
-
       <section className="max-w-[1550px] mx-auto px-5 md:px-10 py-12">
-
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.5fr_1fr] gap-8 items-center">
 
           {/* OUR STORY */}
-
           <div className="text-gray-700">
-
             <h2 className="text-2xl md:text-3xl font-bold text-[#990033] mb-5 flex items-center gap-3">
               <FaUtensils />
               Our Story
             </h2>
-
             <p className="leading-7 text-justify">
               Delight Biryani is rooted in tradition and passion
               for authentic flavors. We bring you the rich and
@@ -99,7 +93,6 @@ const About = () => {
               to ensure rich aroma, authentic taste, and
               unforgettable flavors in every serving.
             </p>
-
             <Link
               to="/menu"
               className="inline-flex items-center gap-3 mt-6 px-6 py-3
@@ -109,14 +102,11 @@ const About = () => {
             >
               Read More <FaArrowRight />
             </Link>
-
           </div>
 
 
           {/* CENTER VIDEO */}
-
           <div className="relative group">
-
             <video
               src={aboutVideo1}
               autoPlay
@@ -129,22 +119,18 @@ const About = () => {
               transition duration-500"
             />
 
-            <div className="absolute -bottom-4 left-0 w-full
-            text-center border-t-2 border-[#990033] pt-3">
+            <div className="absolute -bottom-12 left-0 w-full
+            text-center pt-3">
 
-              <h3 className="text-xl md:text-2xl font-bold text-[#990033]">
+              <h3 className="text-xl md:text-2xl font-bold text-[#990033] ">
                 Authentic Taste
               </h3>
-
             </div>
-
           </div>
 
 
           {/* OUR MISSION */}
-
           <div className="text-gray-700 lg:pl-4">
-
             <h2 className="text-2xl md:text-3xl font-bold text-[#990033] mb-5 flex items-center gap-3">
               <FaAward />
               Our Mission
@@ -165,18 +151,13 @@ const About = () => {
             </p>
 
           </div>
-
         </div>
-
       </section>
 
 
       {/* ================= OUR SPECIALITIES ================= */}
-
       <section className="max-w-7xl mx-auto px-5 py-12">
-
         <div className="flex items-center justify-center gap-5 mb-10">
-
           <div className="w-14 h-[2px] bg-[#990033]"></div>
 
           <h2 className="text-3xl font-bold text-[#990033] text-center">
@@ -188,7 +169,6 @@ const About = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-
           {specialities.map((item, index) => (
 
             <div
@@ -209,25 +189,20 @@ const About = () => {
               <p className="text-gray-700 leading-6">
                 {item.description}
               </p>
-
             </div>
-
           ))}
 
         </div>
-
       </section>
 
 
       {/* ================= STATISTICS ================= */}
-
       <section className="max-w-[1450px] mx-auto px-5 py-5">
 
         <div className="bg-gradient-to-r from-[#a50034] to-[#790026]
         rounded-3xl px-5 py-8 md:py-10 shadow-xl">
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-
             {stats.map((item, index) => (
 
               <div
@@ -253,18 +228,13 @@ const About = () => {
             ))}
 
           </div>
-
         </div>
-
       </section>
 
 
       {/* ================= WHY CHOOSE US ================= */}
-
       <section className="max-w-7xl mx-auto px-5 py-12">
-
         <div className="flex items-center justify-center gap-5 mb-10">
-
           <div className="w-14 h-[2px] bg-[#990033]"></div>
 
           <h2 className="text-3xl font-bold text-[#990033] text-center">
@@ -276,7 +246,6 @@ const About = () => {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-
           {benefits.map((item, index) => (
 
             <div
@@ -304,18 +273,15 @@ const About = () => {
                 )}
 
               </div>
-
             </div>
 
           ))}
 
         </div>
-
       </section>
 
 
       {/* ================= FINAL CTA SECTION ================= */}
-
       <section className="max-w-[1500px] mx-auto px-5 pb-12">
 
         <div className="relative overflow-hidden rounded-3xl
@@ -324,10 +290,9 @@ const About = () => {
         items-center justify-center gap-8 px-6 py-8 md:px-12">
 
           {/* BIRYANI IMAGE */}
-
           <div className="w-full md:w-1/3 flex justify-center">
+            
             {/* D:\MERN\frontend\public\images\biryaniCta.png */}
-
             <img
               src="/images/biryaniCta.png"
               alt="Delicious Chicken Biryani"
@@ -343,7 +308,6 @@ const About = () => {
 
 
           {/* CTA CONTENT */}
-
           <div className="text-white text-center md:text-left md:w-2/3">
 
             <h2 className="text-3xl md:text-4xl font-bold italic mb-4">
@@ -367,11 +331,8 @@ const About = () => {
             </Link>
 
           </div>
-
         </div>
-
       </section>
-
     </div>
   );
 };

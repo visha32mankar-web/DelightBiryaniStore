@@ -1,5 +1,6 @@
 import { useCart } from "../../context/CartContext";
 import React, { useRef, useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 
 import {
   FaHeart,
@@ -324,8 +325,6 @@ const dishes = [
   },
 
   // SOFT DRINKS & JUICES
-
-
   {
     id: 22,
     name: "Grapes Juice",
@@ -534,6 +533,8 @@ const Menu = () => {
   const [ratingOnly, setRatingOnly] = useState(false);
 
   const [wishlist, setWishlist] = useState([]);
+
+  const navigate = useNavigate();
 
   // HORIZONTAL CATEGORY SCROLLING
 
@@ -1239,6 +1240,7 @@ const Menu = () => {
 
           <button
             type="button"
+            onClick = {() => navigate("/cart")}
             className="bg-[#930035] text-white
                        px-5 py-3 rounded-full
                        font-bold text-sm
