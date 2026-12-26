@@ -156,9 +156,7 @@ function Checkout() {
                 },
 
                 items: items.map((item) => ({
-                    foodId: String(
-                        item._id || item.foodId || item.id
-                    ),
+                    foodId: String(item._id || item.foodId || ""),
                     quantity: Number(item.quantity),
                 })),
 

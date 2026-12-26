@@ -27,7 +27,7 @@ function OrderSuccess() {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-10">
 
-      <div className="bg-white max-w-2xl w-full rounded-2xl shadow-lg p-8">
+      <div className="bg-white max-w-7xl w-full rounded-2xl shadow-lg p-8">
 
         <div className="text-center mb-8">
 
@@ -43,78 +43,85 @@ function OrderSuccess() {
 
         </div>
 
-        <div className="border rounded-xl p-5 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
 
-          <h2 className="text-xl font-bold mb-4">
-            Order Details
-          </h2>
+          {/* ORDER DETAILS - LEFT SIDE */}
+          <div className="border rounded-xl p-5">
 
-          <p className="mb-2">
-            <strong>Order ID:</strong> {order._id}
-          </p>
+            <h2 className="text-xl font-bold mb-4">
+              Order Details
+            </h2>
 
-          <p className="mb-2">
-            <strong>Customer:</strong> {order.customer?.name}
-          </p>
+            <p className="mb-3 break-all">
+              <strong>Order ID:</strong> {order._id}
+            </p>
 
-          <p className="mb-2">
-            <strong>Mobile:</strong> {order.customer?.mobile}
-          </p>
+            <p className="mb-3">
+              <strong>Customer:</strong> {order.customer?.name}
+            </p>
 
-          <p className="mb-2">
-            <strong>Payment Method:</strong> {order.paymentMethod}
-          </p>
+            <p className="mb-3">
+              <strong>Mobile:</strong> {order.customer?.mobile}
+            </p>
 
-          <p className="mb-2">
-            <strong>Payment Status:</strong> {order.paymentStatus}
-          </p>
+            <p className="mb-3">
+              <strong>Payment Method:</strong> {order.paymentMethod}
+            </p>
 
-          <p className="mb-2">
-            <strong>Order Status:</strong> {order.orderStatus}
-          </p>
+            <p className="mb-3">
+              <strong>Payment Status:</strong> {order.paymentStatus}
+            </p>
 
-        </div>
+            <p className="mb-3">
+              <strong>Order Status:</strong> {order.orderStatus}
+            </p>
 
-        <div className="border rounded-xl p-5 mb-6">
+          </div>
 
-          <h2 className="text-xl font-bold mb-4">
-            Ordered Items
-          </h2>
 
-          {order.items?.map((item, index) => (
+          {/* ORDERED ITEMS - RIGHT SIDE */}
+          <div className="border rounded-xl p-5">
 
-            <div
-              key={item.foodId || index}
-              className="flex justify-between mb-3"
-            >
+            <h2 className="text-xl font-bold mb-4">
+              Ordered Items
+            </h2>
 
-              <span>
-                {item.name} × {item.quantity}
-              </span>
+            {order.items?.map((item, index) => (
 
-              <span>
-                ₹{item.price * item.quantity}
-              </span>
+              <div
+                key={item.foodId || index}
+                className="flex justify-between items-center gap-3 mb-3"
+              >
 
+                <span>
+                  {item.name} × {item.quantity}
+                </span>
+
+                <span className="font-semibold whitespace-nowrap">
+                  ₹{item.price * item.quantity}
+                </span>
+
+              </div>
+
+            ))}
+
+            <hr className="my-4" />
+
+            <div className="flex justify-between mb-2">
+              <span>Subtotal</span>
+              <span>₹{order.subtotal}</span>
             </div>
 
-          ))}
+            <div className="flex justify-between mb-2">
+              <span>Delivery Charge</span>
+              <span>₹{order.deliveryCharge}</span>
+            </div>
 
-          <hr className="my-4" />
+            <div className="flex justify-between font-bold text-xl border-t pt-4">
+              <span>Total Amount</span>
+              <span>₹{order.totalAmount}</span>
+            </div>
 
-          <div className="flex justify-between mb-2">
-            <span>Subtotal</span>
-            <span>₹{order.subtotal}</span>
-          </div>
-
-          <div className="flex justify-between mb-2">
-            <span>Delivery Charge</span>
-            <span>₹{order.deliveryCharge}</span>
-          </div>
-
-          <div className="flex justify-between font-bold text-xl border-t pt-4">
-            <span>Total Amount</span>
-            <span>₹{order.totalAmount}</span>
           </div>
 
         </div>

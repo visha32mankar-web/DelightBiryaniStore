@@ -1,5 +1,6 @@
 import { useCart } from "../../context/CartContext";
-import React, { useRef, useState, useMemo } from "react";
+import React, { useRef, useState, useMemo, useEffect } from "react";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -71,450 +72,484 @@ const tiers = [
 
 // FOOD DATA
 
-const dishes = [
-  {
-    id: 1,
-    name: "Veg Biryani",
-    category: "veg",
-    type: "veg",
-    price: 180,
-    desc: "Delicious and aromatic veg biryani",
-    image: "/images/menu/vegBiryani/vegg.png",
-    rating: 4.6,
-    badge: "Bestseller",
-  },
-  {
-    id: 2,
-    name: "Paneer Tikka",
-    category: "paneer",
-    type: "veg",
-    price: 220,
-    desc: "Grilled paneer with rich spices",
-    image: "/images/menu/pannerBiryan.png",
-    rating: 4.7,
-    badge: "Popular",
-  },
-  {
-    id: 3,
-    name: "Chicken Biryani",
-    category: "nonveg",
-    type: "nonveg",
-    price: 260,
-    desc: "Authentic Hyderabadi chicken biryani",
-    image: "/images/menu/nonvegBiryani/hydrabadiBiryani.png",
-    rating: 4.8,
-    badge: "Popular",
-  },
-  {
-    id: 4,
-    name: "Soya Chaap",
-    category: "chaap",
-    type: "veg",
-    price: 200,
-    desc: "Delicious and spicy soya chaap",
-    image: "/images/menu/rolls/soya.png",
-    rating: 4.5,
-  },
-  {
-    id: 5,
-    name: "Veg Roll",
-    category: "rolls",
-    type: "veg",
-    price: 120,
-    desc: "Crispy and delicious veg roll",
-    image: "/images/menu/roll1.png",
-    rating: 4.4,
-  },
-  {
-    id: 6,
-    name: "Orange Juice",
-    category: "juice",
-    type: "veg",
-    price: 90,
-    desc: "Fresh orange juice",
-    image: "/images/menu/juices.png",
-    rating: 4.5,
-  },
-  {
-    id: 7,
-    name: "Gulab Jamun",
-    category: "sweets",
-    type: "veg",
-    price: 70,
-    desc: "Soft and sweet dessert",
-    image: "/images/menu/desserts/gulabjamun.png",
-    rating: 4.6,
-  },
-  {
-    id: 8,
-    name: "Rasmalai",
-    category: "sweets",
-    type: "veg",
-    price: 70,
-    desc: "Delicious creamy rasmalai",
-    image: "/images/menu/desserts/rasmali.png",
-    rating: 4.5,
-  },
-  {
-    id: 9,
-    name: "Mutton Biryani",
-    category: "nonveg",
-    type: "nonveg",
-    price: 280,
-    desc: "Authentic mutton biryani",
-    image: "/images/menu/muttonbiryani.png",
-    rating: 4.8,
-    badge: "Bestseller",
-  },
-  {
-    id: 10,
-    name: "Coca Cola",
-    category: "softdrinks",
-    type: "veg",
-    price: 60,
-    desc: "Chilled soft drink",
-    image: "/images/menu/softDrinks/cocola.png",
-    rating: 4.3,
-  },
-  {
-    id: 11,
-    name: "Orange Mojito",
-    category: "softdrinks",
-    type: "veg",
-    price: 100,
-    desc: "Refreshing orange mojito",
-    image: "/images/menu/softDrinks/orangeDrink.png",
-    rating: 4.5,
-  },
+// const dishes = [
+//   {
+//     id: 1,
+//     name: "Veg Biryani",
+//     category: "veg",
+//     type: "veg",
+//     price: 180,
+//     desc: "Delicious and aromatic veg biryani",
+//     image: "/images/menu/vegBiryani/vegg.png",
+//     rating: 4.6,
+//     badge: "Bestseller",
+//   },
+//   {
+//     id: 2,
+//     name: "Paneer Tikka",
+//     category: "paneer",
+//     type: "veg",
+//     price: 220,
+//     desc: "Grilled paneer with rich spices",
+//     image: "/images/menu/pannerBiryan.png",
+//     rating: 4.7,
+//     badge: "Popular",
+//   },
+//   {
+//     id: 3,
+//     name: "Chicken Biryani",
+//     category: "nonveg",
+//     type: "nonveg",
+//     price: 260,
+//     desc: "Authentic Hyderabadi chicken biryani",
+//     image: "/images/menu/nonvegBiryani/hydrabadiBiryani.png",
+//     rating: 4.8,
+//     badge: "Popular",
+//   },
+//   {
+//     id: 4,
+//     name: "Soya Chaap",
+//     category: "chaap",
+//     type: "veg",
+//     price: 200,
+//     desc: "Delicious and spicy soya chaap",
+//     image: "/images/menu/rolls/soya.png",
+//     rating: 4.5,
+//   },
+//   {
+//     id: 5,
+//     name: "Veg Roll",
+//     category: "rolls",
+//     type: "veg",
+//     price: 120,
+//     desc: "Crispy and delicious veg roll",
+//     image: "/images/menu/roll1.png",
+//     rating: 4.4,
+//   },
+//   {
+//     id: 6,
+//     name: "Orange Juice",
+//     category: "juice",
+//     type: "veg",
+//     price: 90,
+//     desc: "Fresh orange juice",
+//     image: "/images/menu/juices.png",
+//     rating: 4.5,
+//   },
+//   {
+//     id: 7,
+//     name: "Gulab Jamun",
+//     category: "sweets",
+//     type: "veg",
+//     price: 70,
+//     desc: "Soft and sweet dessert",
+//     image: "/images/menu/desserts/gulabjamun.png",
+//     rating: 4.6,
+//   },
+//   {
+//     id: 8,
+//     name: "Rasmalai",
+//     category: "sweets",
+//     type: "veg",
+//     price: 70,
+//     desc: "Delicious creamy rasmalai",
+//     image: "/images/menu/desserts/rasmali.png",
+//     rating: 4.5,
+//   },
+//   {
+//     id: 9,
+//     name: "Mutton Biryani",
+//     category: "nonveg",
+//     type: "nonveg",
+//     price: 280,
+//     desc: "Authentic mutton biryani",
+//     image: "/images/menu/muttonbiryani.png",
+//     rating: 4.8,
+//     badge: "Bestseller",
+//   },
+//   {
+//     id: 10,
+//     name: "Coca Cola",
+//     category: "softdrinks",
+//     type: "veg",
+//     price: 60,
+//     desc: "Chilled soft drink",
+//     image: "/images/menu/softDrinks/cocola.png",
+//     rating: 4.3,
+//   },
+//   {
+//     id: 11,
+//     name: "Orange Mojito",
+//     category: "softdrinks",
+//     type: "veg",
+//     price: 100,
+//     desc: "Refreshing orange mojito",
+//     image: "/images/menu/softDrinks/orangeDrink.png",
+//     rating: 4.5,
+//   },
 
-  {
-    id: 33,
-    name: "Manchurian Roll",
-    category: "rolls",
-    type: "veg",
-    price: 100,
-    desc: "Spicy Manchurian balls wrapped in a soft roll",
-    image: "/images/menu/rolls/manchurian.png",
-    rating: 4.7,
-    badge: "Popular",
-  },
+//   {
+//     id: 33,
+//     name: "Manchurian Roll",
+//     category: "rolls",
+//     type: "veg",
+//     price: 100,
+//     desc: "Spicy Manchurian balls wrapped in a soft roll",
+//     image: "/images/menu/rolls/manchurian.png",
+//     rating: 4.7,
+//     badge: "Popular",
+//   },
 
-  {
-    id: 34,
-    name: "Mutton Roll",
-    category: "rolls",
-    type: "nonveg",
-    price: 150,
-    desc: "Juicy and spicy mutton filling wrapped in a roll",
-    image: "/images/menu/rolls/muttonRoll.png",
-    rating: 4.8,
-    badge: "Bestseller",
-  },
+//   {
+//     id: 34,
+//     name: "Mutton Roll",
+//     category: "rolls",
+//     type: "nonveg",
+//     price: 150,
+//     desc: "Juicy and spicy mutton filling wrapped in a roll",
+//     image: "/images/menu/rolls/muttonRoll.png",
+//     rating: 4.8,
+//     badge: "Bestseller",
+//   },
 
-  {
-    id: 35,
-    name: "Paneer Roll",
-    category: "rolls",
-    type: "veg",
-    price: 120,
-    desc: "Delicious grilled paneer with fresh vegetables",
-    image: "/images/menu/rolls/panner.png",
-    rating: 4.7,
-    badge: "Popular",
-  },
+//   {
+//     id: 35,
+//     name: "Paneer Roll",
+//     category: "rolls",
+//     type: "veg",
+//     price: 120,
+//     desc: "Delicious grilled paneer with fresh vegetables",
+//     image: "/images/menu/rolls/panner.png",
+//     rating: 4.7,
+//     badge: "Popular",
+//   },
 
-  {
-    id: 36,
-    name: "Soya Roll",
-    category: "rolls",
-    type: "veg",
-    price: 100,
-    desc: "Spicy soya chunks with fresh vegetables and sauces",
-    image: "/images/menu/rolls/soya.png",
-    rating: 4.6,
-  },
-
-
-
-  // SWEETS & DESSERTS
+//   {
+//     id: 36,
+//     name: "Soya Roll",
+//     category: "rolls",
+//     type: "veg",
+//     price: 100,
+//     desc: "Spicy soya chunks with fresh vegetables and sauces",
+//     image: "/images/menu/rolls/soya.png",
+//     rating: 4.6,
+//   },
 
 
-  {
-    id: 14,
-    name: "Kheer",
-    category: "sweets",
-    type: "veg",
-    price: 90,
-    desc: "Traditional creamy rice pudding with dry fruits",
-    image: "/images/menu/desserts/kheer.png",
-    rating: 4.7,
-    badge: "Popular",
-  },
-  {
-    id: 15,
-    name: "Ukadiche Modak",
-    category: "sweets",
-    type: "veg",
-    price: 120,
-    desc: "Traditional steamed modak filled with coconut and jaggery",
-    image: "/images/menu/desserts/ukdichamodak.png",
-    rating: 4.9,
-    badge: "Special",
-  },
-  {
-    id: 16,
-    name: "Motichoor Ladoo",
-    category: "sweets",
-    type: "veg",
-    price: 80,
-    desc: "Delicious traditional motichoor ladoo",
-    image: "/images/menu/desserts/motichoorladoo.png",
-    rating: 4.7,
-  },
-  {
-    id: 17,
-    name: "Barfi",
-    category: "sweets",
-    type: "veg",
-    price: 100,
-    desc: "Rich and delicious traditional Indian barfi",
-    image: "/images/menu/desserts/barfi.png",
-    rating: 4.6,
-  },
-  {
-    id: 18,
-    name: "Chocolate Brownie",
-    category: "sweets",
-    type: "veg",
-    price: 120,
-    desc: "Soft and fudgy chocolate brownie",
-    image: "/images/menu/desserts/brownie.png",
-    rating: 4.8,
-    badge: "Bestseller",
-  },
-  {
-    id: 19,
-    name: "Gajar Halwa",
-    category: "sweets",
-    type: "veg",
-    price: 110,
-    desc: "Warm carrot halwa prepared with milk and dry fruits",
-    image: "/images/menu/desserts/gajarhalwa.png",
-    rating: 4.8,
-  },
-  {
-    id: 20,
-    name: "Kaju Katli",
-    category: "sweets",
-    type: "veg",
-    price: 150,
-    desc: "Premium cashew sweet with a rich traditional taste",
-    image: "/images/menu/desserts/Kajukatli.png",
-    rating: 4.9,
-    badge: "Popular",
-  },
-  {
-    id: 21,
-    name: "Fruit Custard",
-    category: "sweets",
-    type: "veg",
-    price: 100,
-    desc: "Creamy custard loaded with fresh seasonal fruits",
-    image: "/images/menu/desserts/fruitCusturd.png",
-    rating: 4.7,
-  },
 
-  // SOFT DRINKS & JUICES
-  {
-    id: 22,
-    name: "Grapes Juice",
-    category: "juice",
-    type: "veg",
-    price: 100,
-    desc: "Fresh and refreshing grapes juice",
-    image: "/images/menu/softDrinks/grapes.png",
-    rating: 4.6,
-  },
-
-  {
-    id: 23,
-    name: "Jeera Soda",
-    category: "softdrinks",
-    type: "veg",
-    price: 50,
-    desc: "Refreshing fizzy jeera soda",
-    image: "/images/menu/softDrinks/jiraSoda.png",
-    rating: 4.5,
-  },
-
-  {
-    id: 24,
-    name: "Limca",
-    category: "softdrinks",
-    type: "veg",
-    price: 40,
-    desc: "Chilled lemon and lime drink",
-    image: "/images/menu/softDrinks/limca.png",
-    rating: 4.4,
-  },
-
-  {
-    id: 25,
-    name: "Maaza",
-    category: "softdrinks",
-    type: "veg",
-    price: 40,
-    desc: "Refreshing mango drink",
-    image: "/images/menu/softDrinks/maaza.png",
-    rating: 4.6,
-  },
-
-  {
-    id: 26,
-    name: "Fresh Orange Drink",
-    category: "juice",
-    type: "veg",
-    price: 90,
-    desc: "Refreshing orange-flavoured drink",
-    image: "/images/menu/softDrinks/orangeDrink.png",
-    rating: 4.5,
-  },
-
-  {
-    id: 27,
-    name: "Red Bull",
-    category: "softdrinks",
-    type: "veg",
-    price: 125,
-    desc: "Chilled energy drink",
-    image: "/images/menu/softDrinks/resBull.png",
-    rating: 4.4,
-  },
-
-  {
-    id: 28,
-    name: "Slice",
-    category: "softdrinks",
-    type: "veg",
-    price: 40,
-    desc: "Thick and delicious mango drink",
-    image: "/images/menu/softDrinks/slice.png",
-    rating: 4.5,
-  },
-
-  {
-    id: 29,
-    name: "Sprite",
-    category: "softdrinks",
-    type: "veg",
-    price: 40,
-    desc: "Chilled lemon-lime soft drink",
-    image: "/images/menu/softDrinks/sprite.png",
-    rating: 4.5,
-  },
-
-  {
-    id: 30,
-    name: "Sting",
-    category: "softdrinks",
-    type: "veg",
-    price: 25,
-    desc: "Refreshing energy drink",
-    image: "/images/menu/softDrinks/sting.png",
-    rating: 4.3,
-  },
-
-  {
-    id: 31,
-    name: "Taak",
-    category: "softdrinks",
-    type: "veg",
-    price: 40,
-    desc: "Traditional refreshing buttermilk",
-    image: "/images/menu/softDrinks/taak.png",
-    rating: 4.7,
-  },
-
-  {
-    id: 32,
-    name: "Watermelon Juice",
-    category: "juice",
-    type: "veg",
-    price: 80,
-    desc: "Fresh watermelon juice",
-    image: "/images/menu/softDrinks/watermelon.png",
-    rating: 4.6,
-  },
+//   // SWEETS & DESSERTS
 
 
-  // NON-VEG BIRYANI
+//   {
+//     id: 14,
+//     name: "Kheer",
+//     category: "sweets",
+//     type: "veg",
+//     price: 90,
+//     desc: "Traditional creamy rice pudding with dry fruits",
+//     image: "/images/menu/desserts/kheer.png",
+//     rating: 4.7,
+//     badge: "Popular",
+//   },
+//   {
+//     id: 15,
+//     name: "Ukadiche Modak",
+//     category: "sweets",
+//     type: "veg",
+//     price: 120,
+//     desc: "Traditional steamed modak filled with coconut and jaggery",
+//     image: "/images/menu/desserts/ukdichamodak.png",
+//     rating: 4.9,
+//     badge: "Special",
+//   },
+//   {
+//     id: 16,
+//     name: "Motichoor Ladoo",
+//     category: "sweets",
+//     type: "veg",
+//     price: 80,
+//     desc: "Delicious traditional motichoor ladoo",
+//     image: "/images/menu/desserts/motichoorladoo.png",
+//     rating: 4.7,
+//   },
+//   {
+//     id: 17,
+//     name: "Barfi",
+//     category: "sweets",
+//     type: "veg",
+//     price: 100,
+//     desc: "Rich and delicious traditional Indian barfi",
+//     image: "/images/menu/desserts/barfi.png",
+//     rating: 4.6,
+//   },
+//   {
+//     id: 18,
+//     name: "Chocolate Brownie",
+//     category: "sweets",
+//     type: "veg",
+//     price: 120,
+//     desc: "Soft and fudgy chocolate brownie",
+//     image: "/images/menu/desserts/brownie.png",
+//     rating: 4.8,
+//     badge: "Bestseller",
+//   },
+//   {
+//     id: 19,
+//     name: "Gajar Halwa",
+//     category: "sweets",
+//     type: "veg",
+//     price: 110,
+//     desc: "Warm carrot halwa prepared with milk and dry fruits",
+//     image: "/images/menu/desserts/gajarhalwa.png",
+//     rating: 4.8,
+//   },
+//   {
+//     id: 20,
+//     name: "Kaju Katli",
+//     category: "sweets",
+//     type: "veg",
+//     price: 150,
+//     desc: "Premium cashew sweet with a rich traditional taste",
+//     image: "/images/menu/desserts/Kajukatli.png",
+//     rating: 4.9,
+//     badge: "Popular",
+//   },
+//   {
+//     id: 21,
+//     name: "Fruit Custard",
+//     category: "sweets",
+//     type: "veg",
+//     price: 100,
+//     desc: "Creamy custard loaded with fresh seasonal fruits",
+//     image: "/images/menu/desserts/fruitCusturd.png",
+//     rating: 4.7,
+//   },
+
+//   // SOFT DRINKS & JUICES
+//   {
+//     id: 22,
+//     name: "Grapes Juice",
+//     category: "juice",
+//     type: "veg",
+//     price: 100,
+//     desc: "Fresh and refreshing grapes juice",
+//     image: "/images/menu/softDrinks/grapes.png",
+//     rating: 4.6,
+//   },
+
+//   {
+//     id: 23,
+//     name: "Jeera Soda",
+//     category: "softdrinks",
+//     type: "veg",
+//     price: 50,
+//     desc: "Refreshing fizzy jeera soda",
+//     image: "/images/menu/softDrinks/jiraSoda.png",
+//     rating: 4.5,
+//   },
+
+//   {
+//     id: 24,
+//     name: "Limca",
+//     category: "softdrinks",
+//     type: "veg",
+//     price: 40,
+//     desc: "Chilled lemon and lime drink",
+//     image: "/images/menu/softDrinks/limca.png",
+//     rating: 4.4,
+//   },
+
+//   {
+//     id: 25,
+//     name: "Maaza",
+//     category: "softdrinks",
+//     type: "veg",
+//     price: 40,
+//     desc: "Refreshing mango drink",
+//     image: "/images/menu/softDrinks/maaza.png",
+//     rating: 4.6,
+//   },
+
+//   {
+//     id: 26,
+//     name: "Fresh Orange Drink",
+//     category: "juice",
+//     type: "veg",
+//     price: 90,
+//     desc: "Refreshing orange-flavoured drink",
+//     image: "/images/menu/softDrinks/orangeDrink.png",
+//     rating: 4.5,
+//   },
+
+//   {
+//     id: 27,
+//     name: "Red Bull",
+//     category: "softdrinks",
+//     type: "veg",
+//     price: 125,
+//     desc: "Chilled energy drink",
+//     image: "/images/menu/softDrinks/resBull.png",
+//     rating: 4.4,
+//   },
+
+//   {
+//     id: 28,
+//     name: "Slice",
+//     category: "softdrinks",
+//     type: "veg",
+//     price: 40,
+//     desc: "Thick and delicious mango drink",
+//     image: "/images/menu/softDrinks/slice.png",
+//     rating: 4.5,
+//   },
+
+//   {
+//     id: 29,
+//     name: "Sprite",
+//     category: "softdrinks",
+//     type: "veg",
+//     price: 40,
+//     desc: "Chilled lemon-lime soft drink",
+//     image: "/images/menu/softDrinks/sprite.png",
+//     rating: 4.5,
+//   },
+
+//   {
+//     id: 30,
+//     name: "Sting",
+//     category: "softdrinks",
+//     type: "veg",
+//     price: 25,
+//     desc: "Refreshing energy drink",
+//     image: "/images/menu/softDrinks/sting.png",
+//     rating: 4.3,
+//   },
+
+//   {
+//     id: 31,
+//     name: "Taak",
+//     category: "softdrinks",
+//     type: "veg",
+//     price: 40,
+//     desc: "Traditional refreshing buttermilk",
+//     image: "/images/menu/softDrinks/taak.png",
+//     rating: 4.7,
+//   },
+
+//   {
+//     id: 32,
+//     name: "Watermelon Juice",
+//     category: "juice",
+//     type: "veg",
+//     price: 80,
+//     desc: "Fresh watermelon juice",
+//     image: "/images/menu/softDrinks/watermelon.png",
+//     rating: 4.6,
+//   },
 
 
-  {
-    id: 37,
-    name: "Egg Biryani",
-    category: "nonveg",
-    type: "nonveg",
-    price: 180,
-    desc: "Flavorful aromatic biryani served with boiled eggs",
-    image: "/images/menu/nonvegBiryani/eggBiryani.png",
-    rating: 4.6,
-    badge: "Popular",
-  },
+//   // NON-VEG BIRYANI
 
-  {
-    id: 38,
-    name: "Hyderabadi Biryani",
-    category: "nonveg",
-    type: "nonveg",
-    price: 280,
-    desc: "Authentic Hyderabadi dum biryani with rich spices",
-    image: "/images/menu/nonvegBiryani/hydrabadiBiryani.png",
-    rating: 4.9,
-    badge: "Bestseller",
-  },
 
-  {
-    id: 39,
-    name: "Lakhnawi Biryani",
-    category: "nonveg",
-    type: "nonveg",
-    price: 300,
-    desc: "Traditional aromatic Lakhnawi biryani",
-    image: "/images/menu/nonvegBiryani/lakhnawi.png",
-    rating: 4.7,
-    badge: "Special",
-  },
+//   {
+//     id: 37,
+//     name: "Egg Biryani",
+//     category: "nonveg",
+//     type: "nonveg",
+//     price: 180,
+//     desc: "Flavorful aromatic biryani served with boiled eggs",
+//     image: "/images/menu/nonvegBiryani/eggBiryani.png",
+//     rating: 4.6,
+//     badge: "Popular",
+//   },
 
-  {
-    id: 40,
-    name: "Prawns Biryani",
-    category: "nonveg",
-    type: "nonveg",
-    price: 320,
-    desc: "Delicious spicy prawns cooked with aromatic basmati rice",
-    image: "/images/menu/nonvegBiryani/prawns.png",
-    rating: 4.8,
-    badge: "Popular",
-  },
+//   {
+//     id: 38,
+//     name: "Hyderabadi Biryani",
+//     category: "nonveg",
+//     type: "nonveg",
+//     price: 280,
+//     desc: "Authentic Hyderabadi dum biryani with rich spices",
+//     image: "/images/menu/nonvegBiryani/hydrabadiBiryani.png",
+//     rating: 4.9,
+//     badge: "Bestseller",
+//   },
 
-  {
-    id: 41,
-    name: "Tandoori Biryani",
-    category: "nonveg",
-    type: "nonveg",
-    price: 290,
-    desc: "Smoky tandoori chicken served with flavorful biryani rice",
-    image: "/images/menu/nonvegBiryani/tandooriBiryani.png",
-    rating: 4.8,
-    badge: "Bestseller",
-  },
-];
+//   {
+//     id: 39,
+//     name: "Lakhnawi Biryani",
+//     category: "nonveg",
+//     type: "nonveg",
+//     price: 300,
+//     desc: "Traditional aromatic Lakhnawi biryani",
+//     image: "/images/menu/nonvegBiryani/lakhnawi.png",
+//     rating: 4.7,
+//     badge: "Special",
+//   },
+
+//   {
+//     id: 40,
+//     name: "Prawns Biryani",
+//     category: "nonveg",
+//     type: "nonveg",
+//     price: 320,
+//     desc: "Delicious spicy prawns cooked with aromatic basmati rice",
+//     image: "/images/menu/nonvegBiryani/prawns.png",
+//     rating: 4.8,
+//     badge: "Popular",
+//   },
+
+//   {
+//     id: 41,
+//     name: "Tandoori Biryani",
+//     category: "nonveg",
+//     type: "nonveg",
+//     price: 290,
+//     desc: "Smoky tandoori chicken served with flavorful biryani rice",
+//     image: "/images/menu/nonvegBiryani/tandooriBiryani.png",
+//     rating: 4.8,
+//     badge: "Bestseller",
+//   },
+// ];
+
+const API_URL = "http://localhost:5000/api";
 
 // MAIN COMPONENT
-
 const Menu = () => {
   const scrollRef = useRef(null);
+
+  const [dishes, setDishes] = useState([]);
+  const [loadingFoods, setLoadingFoods] = useState(true);
+  const [foodsError, setFoodsError] = useState("");
+
+  useEffect(() => {
+    const fetchFoods = async () => {
+      try {
+        setLoadingFoods(true);
+
+        const response = await axios.get(
+          `${API_URL}/foods`
+        );
+
+        if (response.data.success) {
+          setDishes(response.data.foods);
+        }
+
+      } catch (error) {
+        console.error(
+          "Fetch Foods Error:",
+          error.response?.data || error.message
+        );
+
+        setFoodsError("Unable to load menu items. Please check your internet connection and try again.");
+
+      } finally {
+        setLoadingFoods(false);
+      }
+    };
+
+    fetchFoods();
+  }, []);
 
   // Shared cart state used by Menu, Wishlist and Cart pages
   const {
@@ -565,20 +600,19 @@ const Menu = () => {
 
 
   // FILTER AND SORT
-
-
   const filteredDishes = useMemo(() => {
     let result = dishes.filter((item) => {
+
       const categoryMatch =
         selectedCategory === "all" ||
         item.category === selectedCategory;
 
       const typeMatch =
         foodType === "all" ||
-        item.type === foodType;
+        (item.type || item.category)  === foodType;
 
       const searchMatch =
-        item.name.toLowerCase().includes(search.toLowerCase());
+        item.name?.toLowerCase().includes(search.toLowerCase());
 
       const priceMatch =
         priceFilter === "all" ||
@@ -587,14 +621,15 @@ const Menu = () => {
         (priceFilter === "300" && item.price <= 300);
 
       const ratingMatch =
-        !ratingOnly || item.rating >= 4;
+        !ratingOnly || (item.rating || 0) >= 4;
 
       return (
         categoryMatch &&
         typeMatch &&
         searchMatch &&
         priceMatch &&
-        ratingMatch
+        ratingMatch &&
+        item.isAvailable !== false
       );
     });
 
@@ -612,6 +647,7 @@ const Menu = () => {
 
     return result;
   }, [
+    dishes,
     selectedCategory,
     foodType,
     search,
@@ -620,10 +656,7 @@ const Menu = () => {
     ratingOnly,
   ]);
 
-
   // RESET FILTERS
-
-
   const resetFilters = () => {
     setSelectedCategory("all");
     setFoodType("all");
@@ -1000,15 +1033,40 @@ const Menu = () => {
         </div>
 
 
-        {/* PRODUCT GRID */}
+        {/* LOADING MESSAGE */}
+        {loadingFoods && (
+          <div className="text-center py-16">
+            <div className="w-12 h-12 border-4 border-pink-200 border-t-[#930035] rounded-full animate-spin mx-auto mb-4" />
+            <h3 className="text-lg font-bold text-gray-700">Loading menu items...</h3>
+            <p className="text-sm text-gray-500 mt-2">Please wait while we get the latest food menu.</p>
+          </div>
+        )}
 
+        {/* ERROR MESSAGE */}
+        {!loadingFoods && foodsError && (
+          <div className="text-center py-16 px-4">
+            <FaUtensils className="text-5xl text-red-300 mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-red-700">Unable to load menu</h3>
+            <p className="text-gray-500 mt-2">{foodsError}</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-5 bg-[#930035] text-white px-6 py-2 rounded-full"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
+
+        {/* PRODUCT GRID */}
+        {!loadingFoods && !foodsError && (
         <div className="grid grid-cols-1 sm:grid-cols-2
                         lg:grid-cols-3 xl:grid-cols-4 gap-6">
 
           {filteredDishes.map((item) => (
 
             <div
-              key={item.id}
+              key={item._id}
               className="bg-white rounded-2xl overflow-hidden
                          border border-pink-100 shadow-sm
                          hover:shadow-xl hover:-translate-y-1
@@ -1016,7 +1074,6 @@ const Menu = () => {
             >
 
               {/* IMAGE */}
-
               <div className="relative h-[230px] md:h-[250px] overflow-hidden">
 
                 <img
@@ -1032,7 +1089,6 @@ const Menu = () => {
 
 
                 {/* VEG / NON VEG */}
-
                 <span
                   className={`absolute top-3 left-3
                               px-3 py-1 rounded-full
@@ -1042,15 +1098,14 @@ const Menu = () => {
                       : "bg-red-600"
                     }`}
                 >
-                  {item.type === "veg" ? "Veg" : "Non-Veg"}
+                  {(item.type || (item.category === "nonveg" ? "nonveg" : "veg")) === "veg" ? "Veg" : "Non-Veg"}
                 </span>
 
 
                 {/* WISHLIST */}
-
                 <button
                   type="button"
-                  onClick={() => toggleWishlist(item.id)}
+                  onClick={() => toggleWishlist(item._id)}
                   aria-label={`Toggle ${item.name} wishlist`}
                   className="absolute top-3 right-3 bg-white
                              w-10 h-10 rounded-full
@@ -1059,7 +1114,7 @@ const Menu = () => {
                 >
                   <FaHeart
                     className={
-                      wishlist.includes(item.id)
+                      wishlist.includes(item._id)
                         ? "text-red-500"
                         : "text-gray-500"
                     }
@@ -1068,7 +1123,6 @@ const Menu = () => {
 
 
                 {/* BADGE */}
-
                 {item.badge && (
                   <span className="absolute bottom-3 left-3
                                    bg-[#FFB600] text-[#930035]
@@ -1105,7 +1159,7 @@ const Menu = () => {
                     <FaStar />
 
                     <span className="text-gray-700 font-semibold">
-                      {item.rating}
+                      {item.rating || "4.5"}
                     </span>
 
                   </div>
@@ -1114,9 +1168,8 @@ const Menu = () => {
 
 
                 <p className="text-sm text-gray-500 mt-2 min-h-10">
-                  {item.desc}
+                  {item.desc || item.description || "Freshly prepared with delicious ingredients."}
                 </p>
-
 
                 {/* PRICE */}
                 <div className="mt-4">
@@ -1125,10 +1178,8 @@ const Menu = () => {
                   </span>
                 </div>
 
-                {/* ADD TO CART */}
                 {/* DYNAMIC ORDER NOW BUTTON */}
-
-                {!cartItems[item.id] ? (
+                {!cartItems[item._id] ? (
                   <button
                     type="button"
                     onClick={() => addToCart(item)}
@@ -1143,7 +1194,7 @@ const Menu = () => {
                                   bg-green-700 text-white rounded-lg">
                     <button
                       type="button"
-                      onClick={() => changeQuantity(item.id, -1)}
+                      onClick={() => changeQuantity(item._id, -1)}
                       aria-label={`Decrease ${item.name} quantity`}
                       className="px-5 py-3 font-bold text-xl"
                     >
@@ -1151,12 +1202,12 @@ const Menu = () => {
                     </button>
 
                     <span className="font-bold">
-                      {cartItems[item.id].quantity}
+                      {cartItems[item._id].quantity}
                     </span>
 
                     <button
                       type="button"
-                      onClick={() => changeQuantity(item.id, 1)}
+                      onClick={() => changeQuantity(item._id, 1)}
                       aria-label={`Increase ${item.name} quantity`}
                       className="px-5 py-3 font-bold text-xl"
                     >
@@ -1172,11 +1223,10 @@ const Menu = () => {
           ))}
 
         </div>
-
+        )}
 
         {/* EMPTY STATE */}
-
-        {filteredDishes.length === 0 && (
+        {!loadingFoods && !foodsError && filteredDishes.length === 0 && (
 
           <div className="text-center py-20">
 
@@ -1240,7 +1290,7 @@ const Menu = () => {
 
           <button
             type="button"
-            onClick = {() => navigate("/cart")}
+            onClick={() => navigate("/cart")}
             className="bg-[#930035] text-white
                        px-5 py-3 rounded-full
                        font-bold text-sm

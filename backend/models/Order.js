@@ -64,7 +64,7 @@ const orderSchema = new mongoose.Schema(
 
     deliveryCharge: {
       type: Number,
-      default: 30,
+      default: 0,
     },
 
     totalAmount: {

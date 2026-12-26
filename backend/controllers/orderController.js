@@ -9,6 +9,7 @@ const createOrder = async (req, res) => {
       address,
       items,
       paymentMethod,
+      tipAmount = 0 ,
     } = req.body;
 
     // Validate customer details
@@ -93,6 +94,14 @@ const createOrder = async (req, res) => {
     );
 
     const deliveryCharge = 30;
+    const validTip =  Number(tipAmount);
+
+    if(!Number.isFinite(validTip) || validTip < 0){
+      return res.status(400).json({
+        success: false,
+        message: "Invalid tip amount",
+      });
+    }
     const totalAmount = subtotal + deliveryCharge;
 
     // Save order in MongoDB
@@ -102,6 +111,7 @@ const createOrder = async (req, res) => {
       items: orderItems,
       subtotal,
       deliveryCharge,
+      tipAmount: validTip,
       totalAmount,
       paymentMethod: "COD",
       paymentStatus: "PENDING",

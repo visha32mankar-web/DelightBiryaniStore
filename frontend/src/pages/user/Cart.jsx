@@ -72,7 +72,7 @@ function Cart() {
               {items.map((item) => (
 
                 <div
-                  key={item.id}
+                  key={item._id}
                   className="bg-white rounded-xl shadow p-5 flex flex-col sm:flex-row items-center gap-5"
                 >
 
@@ -147,7 +147,7 @@ function Cart() {
 
             <div className="bg-white rounded-xl shadow p-6 h-fit">
 
-              <h2 className="text-xl font-bold mb-5">
+              <h2 className="text-xl font-b old mb-5">
                 Price Details
               </h2>
 

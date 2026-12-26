@@ -7,7 +7,6 @@ import React, {
 
 const CartContext = createContext(null);
 
-
 // CART PROVIDER
 export const CartProvider = ({ children }) => {
 
@@ -33,16 +32,26 @@ export const CartProvider = ({ children }) => {
     }, [cartItems]);
 
     // ADD TO CART
+    // ADD TO CART
     const addToCart = (item) => {
+
+        const foodId = item._id;
+
+        if (!foodId) {
+            console.error("MongoDB Food ID missing:", item);
+            return;
+        }
+
         setCartItems((prev) => ({
             ...prev,
-            [item.id]: {
+
+            [foodId]: {
                 ...item,
-                quantity: (prev[item.id]?.quantity || 0) + 1
+                _id: foodId,
+                quantity: (prev[foodId]?.quantity || 0) + 1
             }
         }));
     };
-
     // INCREASE / DECREASE QUANTITY
     const changeQuantity = (id, change) => {
         setCartItems((prev) => {
@@ -66,7 +75,7 @@ export const CartProvider = ({ children }) => {
             };
         });
     };
-    
+
     // REMOVE ITEM FROM CART
     const removeFromCart = (id) => {
         setCartItems((prev) => {
@@ -79,7 +88,7 @@ export const CartProvider = ({ children }) => {
     // CLEAR ENTIRE CART
     const clearCart = () => {
         setCartItems({});
-        localStorage.removeItem("cartItem");
+        localStorage.removeItem("cartItems");
     };
 
     // CART TOTAL ITEMS
@@ -87,13 +96,12 @@ export const CartProvider = ({ children }) => {
         (total, item) => total + item.quantity,
         0
     );
-    
+
     // CART TOTAL PRICE
     const cartTotal = Object.values(cartItems).reduce(
         (total, item) => total + item.price * item.quantity,
         0
     );
-
 
     return (
         <CartContext.Provider
@@ -111,8 +119,6 @@ export const CartProvider = ({ children }) => {
         </CartContext.Provider>
     );
 };
-
-
 
 // CUSTOM CART HOOK
 export const useCart = () => {
